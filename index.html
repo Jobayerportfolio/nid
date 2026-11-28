@@ -19,12 +19,12 @@
   --font-bn: 'Noto Sans Bengali', system-ui, sans-serif;
 
   /* Color Palette - Light */
-  --bg-app: #f8fafc;
-  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-app: #f6f8fb;
+  --bg-header: rgba(255, 255, 255, 0.92);
   --surface: #ffffff;
-  --surface-alt: #f1f5f9;
-  --surface-hover: #e2e8f0;
-  --surface-active: #cbd5e1;
+  --surface-alt: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --surface-active: #e2e8f0;
 
   --border-subtle: #f1f5f9;
   --border: #e2e8f0;
@@ -36,8 +36,9 @@
   --text-inverse: #ffffff;
 
   --brand-primary: #2563eb;
+  --brand-secondary: #0284c7;
   --brand-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  --brand-glow: rgba(37, 99, 235, 0.25);
+  --brand-glow: rgba(37, 99, 235, 0.22);
   --brand-light: #eff6ff;
 
   --status-ok: #10b981;
@@ -56,8 +57,8 @@
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 2px 4px 0 rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
   --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
-  --shadow-paper: 0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 14px 28px -4px rgba(15, 23, 42, 0.09), 0 6px 12px -2px rgba(15, 23, 42, 0.04);
+  --shadow-paper: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 36px -4px rgba(15, 23, 42, 0.12), 0 28px 64px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.05);
 
   /* Radius */
   --radius-xs: 6px;
@@ -71,25 +72,26 @@
 }
 
 [data-theme=dark] {
-  --bg-app: #090d16;
-  --bg-header: rgba(15, 23, 42, 0.88);
-  --surface: #0f172a;
-  --surface-alt: #1e293b;
-  --surface-hover: #334155;
-  --surface-active: #475569;
+  --bg-app: #080c14;
+  --bg-header: rgba(14, 21, 36, 0.90);
+  --surface: #0e1524;
+  --surface-alt: #141c2e;
+  --surface-hover: #1e293b;
+  --surface-active: #334155;
 
-  --border-subtle: #1e293b;
-  --border: #334155;
-  --border-strong: #475569;
+  --border-subtle: #162032;
+  --border: #1f2d44;
+  --border-strong: #2c3e5d;
 
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --text-subtle: #64748b;
-  --text-inverse: #0f172a;
+  --text-inverse: #080c14;
 
   --brand-primary: #3b82f6;
+  --brand-secondary: #38bdf8;
   --brand-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  --brand-glow: rgba(59, 130, 246, 0.3);
+  --brand-glow: rgba(59, 130, 246, 0.35);
   --brand-light: rgba(59, 130, 246, 0.15);
 
   --status-ok: #34d399;
@@ -105,9 +107,9 @@
   --status-err-border: rgba(239, 68, 68, 0.25);
 
   --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 16px 32px -4px rgba(0, 0, 0, 0.5);
-  --shadow-paper: 0 16px 40px -6px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 32px -4px rgba(0, 0, 0, 0.55);
+  --shadow-paper: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 48px -8px rgba(0, 0, 0, 0.8), 0 0 70px -15px rgba(59, 130, 246, 0.15);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1024,16 +1026,65 @@ input[type=range]::-webkit-slider-thumb:hover {
 /* ═══════════════════════════════════════════════════════
    A4 SHEET STAGING & PREVIEW (DRAGGABLE)
 ═══════════════════════════════════════════════════════ */
-.a4-viewport {
+.mode-pill-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: var(--surface-alt);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  margin-top: 4px;
+}
+.mode-pill-btn {
+  flex: 1;
+  min-width: 105px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mode-pill-btn:hover {
+  color: var(--text-main);
+  background: var(--surface-hover);
+}
+.mode-pill-btn.active {
+  background: var(--surface);
+  color: var(--brand-primary);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border);
+}
+[data-theme=dark] .mode-pill-btn.active {
+  background: var(--surface-alt);
+  color: #60a5fa;
+  border-color: var(--border-strong);
+}
+
+.a4-viewport {
+  background-color: var(--surface-alt);
+  background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 26px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 420px;
+  min-height: 460px;
   overflow-x: auto;
+  position: relative;
 }
 
 .a4-preview-toolbar {
@@ -1041,10 +1092,44 @@ input[type=range]::-webkit-slider-thumb:hover {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 600px;
-  margin-bottom: 16px;
+  max-width: 680px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  box-shadow: var(--shadow-xs);
+}
+
+.sheet-zoom-btns {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+.sheet-zoom-btn {
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.sheet-zoom-btn:hover {
+  color: var(--text-main);
+}
+.sheet-zoom-btn.active {
+  background: var(--surface);
+  color: var(--brand-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 .pos-indicator {
@@ -1052,26 +1137,35 @@ input[type=range]::-webkit-slider-thumb:hover {
   font-weight: 600;
   color: var(--brand-primary);
   background: var(--brand-light);
-  padding: 4px 10px;
+  border: 1px solid var(--brand-glow);
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .pv {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 24px;
   justify-content: center;
+  perspective: 1000px;
 }
 .pv svg {
   background: #ffffff;
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: var(--shadow-paper);
-  width: 260px;
+  width: min(100%, 340px);
   height: auto;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, width 0.2s ease;
   user-select: none;
 }
+.pv svg.sheet-sz-sm { width: 260px; }
+.pv svg.sheet-sz-md { width: min(100%, 340px); }
+.pv svg.sheet-sz-lg { width: min(100%, 460px); }
 
 /* Interactive Draggable Card in SVG */
 .drag-card {
@@ -1081,12 +1175,17 @@ input[type=range]::-webkit-slider-thumb:hover {
 }
 .drag-card:hover rect.card-frame {
   stroke: var(--brand-primary);
-  stroke-width: 0.6;
+  stroke-width: 0.7;
 }
 .drag-card.dragging {
   cursor: grabbing;
   cursor: -webkit-grabbing;
-  opacity: 0.85;
+  opacity: 0.9;
+}
+.drag-card.dragging rect.card-frame {
+  stroke: var(--brand-primary);
+  stroke-width: 1.0;
+  filter: drop-shadow(0 0 2px var(--brand-glow));
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1284,6 +1383,77 @@ kbd {
 }
 
 /* ═══════════════════════════════════════════════════════
+   APP FOOTER & CREDITS
+═══════════════════════════════════════════════════════ */
+.app-footer {
+  margin-top: 40px;
+  padding: 24px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.footer-credit {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.footer-credit strong {
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+.footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-main);
+  transition: var(--transition);
+}
+.footer-link-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.footer-link-pill.fb:hover {
+  background: #1877f2;
+  color: #fff;
+  border-color: #1877f2;
+}
+.footer-link-pill.in:hover {
+  background: #0a66c2;
+  color: #fff;
+  border-color: #0a66c2;
+}
+.footer-link-pill.wa:hover {
+  background: #25d366;
+  color: #fff;
+  border-color: #25d366;
+}
+.footer-link-pill.web:hover {
+  background: var(--brand-primary);
+  color: #fff;
+  border-color: var(--brand-primary);
+}
+
+/* ═══════════════════════════════════════════════════════
    RESPONSIVE DESIGN
 ═══════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
@@ -1312,11 +1482,11 @@ kbd {
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">🪪</div>
       <div>
-        <h1 class="brand-title" data-i="title">Tahasan NID</h1>
+        <h1 class="brand-title" data-i="title">Tahasan Compurtes</h1>
         <div class="brand-subtitle">
           <span class="status-pill private">
             <span class="pulse-dot"></span>
-            100% Client-Side &amp; Private · By Jobayer Hossan
+            100% Client-Side &amp; Private · by Jobayer Hossan
           </span>
           <span id="https-note"></span>
         </div>
@@ -1520,9 +1690,19 @@ kbd {
       </div>
 
       <div class="control-grid" style="margin-bottom:16px;">
-        <div class="ctrl">
-          <label class="ctrl-label" for="imode">Layout Composition</label>
-          <select id="imode">
+        <div class="ctrl" style="grid-column: 1 / -1;">
+          <label class="ctrl-label" for="imode">
+            <span>Layout Composition</span>
+            <span style="font-size:0.75rem; color:var(--text-subtle); font-weight:normal;">Click a preset or drag cards freely on the sheet</span>
+          </label>
+          <div class="mode-pill-bar" id="mode-pills">
+            <button type="button" class="mode-pill-btn active" data-mode="center">🎯 Centered</button>
+            <button type="button" class="mode-pill-btn" data-mode="manual">🖐️ Free Drag</button>
+            <button type="button" class="mode-pill-btn" data-mode="side">↔ Side-by-Side</button>
+            <button type="button" class="mode-pill-btn" data-mode="stack">↕ Stacked</button>
+            <button type="button" class="mode-pill-btn" data-mode="sep">📄 Separate</button>
+          </div>
+          <select id="imode" style="display:none;">
             <option value="center" selected>🎯 Centered on Page (Front &amp; Back)</option>
             <option value="manual">🖐️ Manual Positioning (Drag &amp; Drop anywhere)</option>
             <option value="side">Front &amp; Back side-by-side</option>
@@ -1567,14 +1747,21 @@ kbd {
       <p class="banner" id="fit-msg" role="alert" style="display:none;"></p>
 
       <div class="a4-viewport">
-        <!-- Quick Alignment Toolbar -->
+        <!-- Quick Alignment & View Toolbar -->
         <div class="a4-preview-toolbar">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <button class="btn sm" id="btn-snap-center" title="Snap both cards to the exact center of the page">🎯 Snap to Center</button>
             <button class="btn sm" id="btn-snap-side" title="Arrange side by side in center">↔ Center Side-by-Side</button>
             <button class="btn sm" id="btn-snap-stack" title="Arrange stacked in center">↕ Center Stacked</button>
           </div>
-          <span class="pos-indicator" id="pos-info">💡 Tip: Drag cards directly on the sheet below to position anywhere</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="sheet-zoom-btns" aria-label="Sheet preview size">
+              <button type="button" class="sheet-zoom-btn" data-sz="sm" title="Compact View (260px)">Fit</button>
+              <button type="button" class="sheet-zoom-btn active" data-sz="md" title="Standard View (340px)">100%</button>
+              <button type="button" class="sheet-zoom-btn" data-sz="lg" title="Large View (460px)">130%</button>
+            </div>
+            <span class="pos-indicator" id="pos-info">💡 Tip: Drag cards directly on sheet</span>
+          </div>
         </div>
 
         <div class="pv" id="pv"></div>
@@ -1640,6 +1827,33 @@ kbd {
     </section>
 
   </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER & DEVELOPER CREDITS
+  ═══════════════════════════════════════════════════════ -->
+  <footer class="app-footer">
+    <div class="footer-credit">
+      Developed &amp; Designed with ❤️ by <strong>Jobayer Hossan</strong>
+    </div>
+    <div class="footer-links">
+      <a href="https://www.facebook.com/jobayer.hossan.7564" target="_blank" rel="noopener noreferrer" class="footer-link-pill fb">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        Facebook
+      </a>
+      <a href="https://www.linkedin.com/in/jobayerhossansiam/" target="_blank" rel="noopener noreferrer" class="footer-link-pill in">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://wa.me/8801338312685" target="_blank" rel="noopener noreferrer" class="footer-link-pill wa">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        WhatsApp
+      </a>
+      <a href="https://askjobayer.github.io/test/" target="_blank" rel="noopener noreferrer" class="footer-link-pill web">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Website
+      </a>
+    </div>
+  </footer>
 </div><!-- /#wrap -->
 
 <!-- ═══════════════════════════════════════════════════════
@@ -2474,27 +2688,47 @@ function draw(k) {
   x.drawImage(s.src, 0, 0);
 
   const r = 16 * s.src.width / (cn.getBoundingClientRect().width || s.src.width);
-  x.lineWidth = r / 4;
-  x.strokeStyle = '#2563eb';
-  x.fillStyle = 'rgba(37, 99, 235, 0.16)';
+
+  // 1. Draw boundary polygon with high-contrast dual stroke & translucent tint
   x.beginPath();
   s.c.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p));
   x.closePath();
+  x.fillStyle = 'rgba(37, 99, 235, 0.14)';
   x.fill();
+
+  // White under-stroke for crisp visibility on dark backgrounds
+  x.lineWidth = r * 0.44;
+  x.strokeStyle = 'rgba(255, 255, 255, 0.85)';
   x.stroke();
 
+  // Primary crisp blue stroke
+  x.lineWidth = r * 0.22;
+  x.strokeStyle = '#2563eb';
+  x.stroke();
+
+  // 2. Draw Magnetic Corner Pin Handles
   const lbs = ['1', '2', '3', '4'];
   s.c.forEach((p, i) => {
-    x.fillStyle = '#2563eb';
+    // Outer magnetic pulse halo
+    x.beginPath();
+    x.arc(p[0], p[1], r * 1.5, 0, Math.PI * 2);
+    x.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    x.fill();
+
+    // Solid inner pin circle
     x.beginPath();
     x.arc(p[0], p[1], r, 0, Math.PI * 2);
+    x.fillStyle = '#1d4ed8';
     x.fill();
-    x.lineWidth = r / 5;
+
+    // White border ring
+    x.lineWidth = r * 0.24;
     x.strokeStyle = '#ffffff';
     x.stroke();
 
+    // Crisp white numeric label
     x.fillStyle = '#ffffff';
-    x.font = `bold ${Math.round(r * 0.9)}px system-ui, sans-serif`;
+    x.font = `bold ${Math.round(r * 0.88)}px system-ui, -apple-system, sans-serif`;
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(lbs[i], p[0], p[1]);
@@ -2779,6 +3013,25 @@ function preview() {
   $('#pv').innerHTML = L.pages.map((pg, i) => `
 <svg id="a4-svg-sheet" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
   <rect x="${c.m}" y="${c.m}" width="${L.pw - 2 * c.m}" height="${L.ph - 2 * c.m}" fill="none" stroke="#cbd5e1" stroke-width=".35" stroke-dasharray="2 2"/>
+  <!-- Page Center Margin Guides in X-axis and Y-axis (Center Crosshair & Badges) -->
+  <g class="page-center-guides" style="pointer-events:none;">
+    <!-- X-axis Center Line & Badges -->
+    <line x1="${L.pw / 2}" y1="0" x2="${L.pw / 2}" y2="${L.ph}" stroke="#2563eb" stroke-width=".35" stroke-dasharray="3 2" opacity="0.6"/>
+    <rect x="${L.pw / 2 - 19}" y="1" width="38" height="4.5" rx="1.5" fill="#eff6ff" stroke="#93c5fd" stroke-width=".25" opacity="0.95"/>
+    <text x="${L.pw / 2}" y="4.2" font-size="2.6" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1d4ed8">X Center (${(L.pw / 2).toFixed(1)} mm)</text>
+    <rect x="${L.pw / 2 - 14}" y="${L.ph - 5.5}" width="28" height="4.5" rx="1.5" fill="#eff6ff" stroke="#93c5fd" stroke-width=".25" opacity="0.95"/>
+    <text x="${L.pw / 2}" y="${L.ph - 2.3}" font-size="2.6" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1d4ed8">X: ${(L.pw / 2).toFixed(1)} mm</text>
+
+    <!-- Y-axis Center Line & Badges -->
+    <line x1="0" y1="${L.ph / 2}" x2="${L.pw}" y2="${L.ph / 2}" stroke="#2563eb" stroke-width=".35" stroke-dasharray="3 2" opacity="0.6"/>
+    <rect x="1" y="${L.ph / 2 - 2.25}" width="36" height="4.5" rx="1.5" fill="#eff6ff" stroke="#93c5fd" stroke-width=".25" opacity="0.95"/>
+    <text x="19" y="${L.ph / 2 + 0.95}" font-size="2.6" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1d4ed8">Y Center (${(L.ph / 2).toFixed(1)} mm)</text>
+    <rect x="${L.pw - 27}" y="${L.ph / 2 - 2.25}" width="26" height="4.5" rx="1.5" fill="#eff6ff" stroke="#93c5fd" stroke-width=".25" opacity="0.95"/>
+    <text x="${L.pw - 14}" y="${L.ph / 2 + 0.95}" font-size="2.6" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1d4ed8">Y: ${(L.ph / 2).toFixed(1)} mm</text>
+
+    <!-- Center Crosshair Node -->
+    <circle cx="${L.pw / 2}" cy="${L.ph / 2}" r="1.2" fill="#2563eb" opacity="0.8"/>
+  </g>
   ${pg.map(p => {
     const s2 = S[p.s];
     const im = s2.prev
@@ -2880,7 +3133,15 @@ function setupDragEventsOnSheet(pw, ph) {
         manualPos[side].y = Math.round(newY * 10) / 10;
 
         g.setAttribute('transform', `translate(${manualPos[side].x}, ${manualPos[side].y})`);
-        posInfo.textContent = `📍 ${side.toUpperCase()}: X: ${manualPos[side].x.toFixed(1)} mm, Y: ${manualPos[side].y.toFixed(1)} mm`;
+        const midX = pw / 2;
+        const midY = ph / 2;
+        const isCenteredX = Math.abs((manualPos[side].x + c.w / 2) - midX) < 1.0;
+        const isCenteredY = Math.abs((manualPos[side].y + c.h / 2) - midY) < 1.0;
+        let alignBadge = '';
+        if (isCenteredX && isCenteredY) alignBadge = ' (🎯 Exact Sheet Center)';
+        else if (isCenteredX) alignBadge = ' (🎯 Centered on X)';
+        else if (isCenteredY) alignBadge = ' (🎯 Centered on Y)';
+        posInfo.textContent = `📍 ${side.toUpperCase()}: X: ${manualPos[side].x.toFixed(1)} mm, Y: ${manualPos[side].y.toFixed(1)} mm${alignBadge}`;
       };
 
       g.onpointerup = g.onpointercancel = () => {
@@ -2980,6 +3241,11 @@ function directPrint() {
         if (c.cuts) {
           outHtml += `<svg style="position:absolute; left:0; top:0; width:${pw}mm; height:${ph}mm; pointer-events:none;">
             ${marks(p).map(l => `<line x1="${l[0]}mm" y1="${l[1]}mm" x2="${l[2]}mm" y2="${l[3]}mm" stroke="#000" stroke-width="0.2mm"/>`).join('')}
+            <!-- Page Center Margins in X-axis and Y-axis (Fold/Cut tick marks) -->
+            <line x1="${pw / 2}mm" y1="0mm" x2="${pw / 2}mm" y2="3.5mm" stroke="#000" stroke-width="0.2mm"/>
+            <line x1="${pw / 2}mm" y1="${ph - 3.5}mm" x2="${pw / 2}mm" y2="${ph}mm" stroke="#000" stroke-width="0.2mm"/>
+            <line x1="0mm" y1="${ph / 2}mm" x2="3.5mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
+            <line x1="${pw - 3.5}mm" y1="${ph / 2}mm" x2="${pw}mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
           </svg>`;
         }
         return outHtml;
