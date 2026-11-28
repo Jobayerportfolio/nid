@@ -1,0 +1,3333 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://docs.opencv.org https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'none'">
+<title>Bangladesh ID Card Scanner & A4 Print Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   MODERN DESIGN SYSTEM & TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-bn: 'Noto Sans Bengali', system-ui, sans-serif;
+
+  /* Color Palette - Light */
+  --bg-app: #f8fafc;
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --surface-hover: #e2e8f0;
+  --surface-active: #cbd5e1;
+
+  --border-subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --text-inverse: #ffffff;
+
+  --brand-primary: #2563eb;
+  --brand-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  --brand-glow: rgba(37, 99, 235, 0.25);
+  --brand-light: #eff6ff;
+
+  --status-ok: #10b981;
+  --status-ok-bg: #ecfdf5;
+  --status-ok-border: #a7f3d0;
+
+  --status-warn: #f59e0b;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fde68a;
+
+  --status-err: #ef4444;
+  --status-err-bg: #fef2f2;
+  --status-err-border: #fecaca;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px 0 rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+  --shadow-paper: 0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme=dark] {
+  --bg-app: #090d16;
+  --bg-header: rgba(15, 23, 42, 0.88);
+  --surface: #0f172a;
+  --surface-alt: #1e293b;
+  --surface-hover: #334155;
+  --surface-active: #475569;
+
+  --border-subtle: #1e293b;
+  --border: #334155;
+  --border-strong: #475569;
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverse: #0f172a;
+
+  --brand-primary: #3b82f6;
+  --brand-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --brand-glow: rgba(59, 130, 246, 0.3);
+  --brand-light: rgba(59, 130, 246, 0.15);
+
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(16, 185, 129, 0.12);
+  --status-ok-border: rgba(16, 185, 129, 0.25);
+
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(245, 158, 11, 0.25);
+
+  --status-err: #f87171;
+  --status-err-bg: rgba(239, 68, 68, 0.12);
+  --status-err-border: rgba(239, 68, 68, 0.25);
+
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 32px -4px rgba(0, 0, 0, 0.5);
+  --shadow-paper: 0 16px 40px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESET & FOUNDATIONS
+═══════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 15px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  line-height: 1.55;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+[lang="bn"] body {
+  font-family: var(--font-bn), var(--font-sans);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACCESSIBILITY & BUSY BAR
+═══════════════════════════════════════════════════════ */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  background: var(--brand-primary);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  font-weight: 600;
+  z-index: 9999;
+  text-decoration: none;
+  transition: top 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-lg);
+}
+.skip-link:focus { top: 0; }
+
+#busy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #2563eb, #a855f7);
+  z-index: 10000;
+  display: none;
+  animation: busyGlow 1.5s infinite ease-in-out;
+}
+@keyframes busyGlow {
+  0% { transform: scaleX(0); transform-origin: left; opacity: 0.8; }
+  50% { transform: scaleX(0.7); transform-origin: left; opacity: 1; }
+  100% { transform: scaleX(1); transform-origin: right; opacity: 0.2; }
+}
+
+#toasts {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: var(--surface);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+  max-width: 380px;
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.toast.ok { border-left-color: var(--status-ok); }
+.toast.warn { border-left-color: var(--status-warn); }
+.toast.err { border-left-color: var(--status-err); }
+.toast.info { border-left-color: var(--brand-primary); }
+
+@keyframes toastSlideIn {
+  from { transform: translateX(110%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes toastSlideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(110%); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   APP CONTAINER & STICKY NAVBAR
+═══════════════════════════════════════════════════════ */
+#wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+.app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: var(--bg-header);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  margin: 0 -20px 24px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--brand-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.35rem;
+  box-shadow: 0 4px 12px var(--brand-glow);
+  flex-shrink: 0;
+}
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+.brand-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   BUTTONS & BADGES
+═══════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn.sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  border-radius: var(--radius-xs);
+}
+
+.btn.p {
+  background: var(--brand-gradient);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px var(--brand-glow);
+}
+.btn.p:hover:not(:disabled) {
+  box-shadow: 0 6px 20px var(--brand-glow);
+  filter: brightness(1.06);
+}
+
+.btn.store-print {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+.btn.store-print:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+  filter: brightness(1.06);
+}
+
+.btn.ok {
+  background: var(--status-ok);
+  color: #fff;
+  border-color: transparent;
+}
+.btn.er {
+  background: var(--status-err-bg);
+  color: var(--status-err);
+  border-color: var(--status-err-border);
+}
+.btn.er:hover:not(:disabled) {
+  background: var(--status-err);
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.status-pill.private {
+  background: var(--status-ok-bg);
+  color: var(--status-ok);
+  border: 1px solid var(--status-ok-border);
+}
+.status-pill.private .pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  animation: pulseGreen 2s infinite;
+}
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WORKFLOW STEPPER
+═══════════════════════════════════════════════════════ */
+.stepper-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stepper::-webkit-scrollbar { display: none; }
+
+.step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+.step:last-child {
+  flex: 0;
+}
+
+.step-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+.step-node:hover {
+  color: var(--brand-primary);
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.step-details {
+  display: flex;
+  flex-direction: column;
+}
+.step-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.step-subtext {
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  margin: 0 12px;
+  transition: background 0.3s ease;
+  min-width: 24px;
+}
+
+.step[data-s=active] .step-circle {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--brand-light);
+}
+.step[data-s=active] .step-node {
+  color: var(--brand-primary);
+}
+
+.step[data-s=done] .step-circle {
+  background: var(--status-ok);
+  border-color: var(--status-ok);
+  color: #fff;
+}
+.step[data-s=done] .step-line {
+  background: var(--status-ok);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CARDS & SECTIONS
+═══════════════════════════════════════════════════════ */
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition);
+}
+section:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+h2 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+}
+.section-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.banner {
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.priv-banner {
+  background: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  color: var(--status-ok);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDE BY SIDE CARDS (UPLOAD & CORRECTION)
+═══════════════════════════════════════════════════════ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.side-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.card-badge.front {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+[data-theme=dark] .card-badge.front {
+  background: rgba(3, 105, 161, 0.25);
+  color: #38bdf8;
+}
+.card-badge.back {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+[data-theme=dark] .card-badge.back {
+  background: rgba(107, 33, 168, 0.25);
+  color: #c084fc;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODERN DROPZONE
+═══════════════════════════════════════════════════════ */
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: var(--transition);
+  outline: none;
+}
+.drop:hover, .drop.on {
+  border-color: var(--brand-primary);
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  transform: scale(0.995);
+}
+.drop-icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--brand-primary);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+.drop:hover .drop-icon-circle {
+  transform: translateY(-2px);
+}
+.drop-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.drop-sub {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CANVAS VIEWPORT & TOOLBAR
+═══════════════════════════════════════════════════════ */
+.ed-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ed-box {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #090d16;
+  max-height: 420px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+}
+.ed-box canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+}
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoom-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.zoom-ctrl input[type=range] {
+  width: 80px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   BEFORE / AFTER COMPARISON SLIDER
+═══════════════════════════════════════════════════════ */
+.ba-wrapper {
+  margin-top: 10px;
+}
+.ba-header {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ba {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  cursor: col-resize;
+  background: #000;
+  min-height: 80px;
+  user-select: none;
+  touch-action: none;
+  box-shadow: var(--shadow-sm);
+}
+.ba canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ba .ba-after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 0 50%);
+  pointer-events: none;
+}
+.ba .ba-after canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.ba-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0,0,0,0.6);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.ba-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  background: var(--brand-primary);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 3;
+}
+.ba-lb, .ba-la {
+  position: absolute;
+  top: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 3;
+}
+.ba-lb { left: 8px; }
+.ba-la { right: 8px; }
+
+/* ═══════════════════════════════════════════════════════
+   IMAGE QUALITY SCORECARD
+═══════════════════════════════════════════════════════ */
+.quality-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+.q-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.q-num {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.q-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+.q-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.4s ease, background-color 0.4s ease;
+}
+.q-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONTROLS & PROPERTY BADGES
+═══════════════════════════════════════════════════════ */
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ctrl-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Number indicators & Normal property pill */
+.ctrl-val-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+.ctrl-val-badge.normal {
+  background: var(--status-ok-bg);
+  color: var(--status-ok);
+  border: 1px solid var(--status-ok-border);
+}
+.ctrl-val-badge.modified {
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-glow);
+}
+.ctrl-val-badge.modified:hover {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.slider-marks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-subtle);
+  padding: 0 2px;
+}
+
+input[type=text], input[type=number], select {
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-main);
+  transition: var(--transition);
+  width: 100%;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+.toggle-card:hover {
+  border-color: var(--border-strong);
+}
+.toggle-card input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chk input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.confirm-box {
+  background: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   A4 SHEET STAGING & PREVIEW (DRAGGABLE)
+═══════════════════════════════════════════════════════ */
+.a4-viewport {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 420px;
+  overflow-x: auto;
+}
+
+.a4-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pos-indicator {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background: var(--brand-light);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.pv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+.pv svg {
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: var(--shadow-paper);
+  width: 260px;
+  height: auto;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease;
+  user-select: none;
+}
+
+/* Interactive Draggable Card in SVG */
+.drag-card {
+  cursor: grab;
+  cursor: -webkit-grab;
+  transition: opacity 0.15s ease;
+}
+.drag-card:hover rect.card-frame {
+  stroke: var(--brand-primary);
+  stroke-width: 0.6;
+}
+.drag-card.dragging {
+  cursor: grabbing;
+  cursor: -webkit-grabbing;
+  opacity: 0.85;
+}
+
+/* ═══════════════════════════════════════════════════════
+   EXPORT HUB & ACTION BAR
+═══════════════════════════════════════════════════════ */
+.export-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.primary-export-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.export-hero-btn {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+.secondary-export-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.print-guide-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.guide-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.guide-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.guide-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FLOATING ACTION BUTTON (FAB)
+═══════════════════════════════════════════════════════ */
+#fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  padding: 14px 24px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-gradient);
+  color: #fff;
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 25px -4px var(--brand-glow), var(--shadow-lg);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 800;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+#fab.show {
+  display: flex;
+  animation: fabPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fabPop {
+  from { transform: scale(0.8) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+#fab:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 32px -4px var(--brand-glow), var(--shadow-lg);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SHORTCUTS MODAL
+═══════════════════════════════════════════════════════ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.open {
+  display: flex;
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  max-width: 480px;
+  width: 92%;
+  box-shadow: var(--shadow-lg);
+  animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes modalPop {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.sc-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  align-items: center;
+  font-size: 0.88rem;
+}
+kbd {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  justify-self: end;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DIRECT STORE PRINT SYSTEM (ZERO MARGIN, TRUE SCALE)
+═══════════════════════════════════════════════════════ */
+#print-mount {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+  }
+  #wrap, #fab, #toasts, .overlay, #busy, .skip-link, .app-navbar, .stepper-container, .priv-banner {
+    display: none !important;
+  }
+  #print-mount {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE DESIGN
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #wrap { padding: 0 14px 40px; }
+  .app-navbar { margin: 0 -14px 18px; padding: 12px 16px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .stepper-container { padding: 12px 14px; }
+  .step-line { min-width: 12px; margin: 0 6px; }
+  .step-subtext { display: none; }
+  .pv svg { width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="busy" role="progressbar" aria-label="Processing" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite" aria-atomic="false" role="status"></div>
+<div id="print-mount" aria-hidden="true"></div>
+
+<div id="wrap">
+  <!-- ═══════════════════════════════════════════════════════
+       NAVIGATION BAR
+  ═══════════════════════════════════════════════════════ -->
+  <header class="app-navbar">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🪪</div>
+      <div>
+        <h1 class="brand-title" data-i="title">Bangladesh ID Studio Pro</h1>
+        <div class="brand-subtitle">
+          <span class="status-pill private">
+            <span class="pulse-dot"></span>
+            100% Client-Side &amp; Private · Lifetime Engine
+          </span>
+          <span id="https-note"></span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <!-- One-click Quick Print in Header for Storekeepers -->
+      <button class="btn sm store-print" id="btn-quick-print" title="One-Click Direct Print (Store Mode)">
+        <span>🖨️</span> Quick Print
+      </button>
+      <button class="btn sm" id="btn-sc" title="Keyboard Shortcuts (?)">
+        <span>⌨</span> Shortcuts
+      </button>
+      <button class="btn sm" id="btn-lang">বাংলা</button>
+      <button class="btn sm btn-icon" id="btn-theme" aria-label="Toggle dark mode" title="Toggle theme">🌓</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       WORKFLOW STEPPER
+  ═══════════════════════════════════════════════════════ -->
+  <div class="stepper-container">
+    <nav class="stepper" aria-label="Progress steps" id="stepper">
+      <div class="step" data-s="active" data-n="1">
+        <a class="step-node" href="#s1">
+          <div class="step-circle">1</div>
+          <div class="step-details">
+            <span class="step-label" data-i="n1">Upload</span>
+            <span class="step-subtext">Front &amp; Back</span>
+          </div>
+        </a>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" data-s="" data-n="2">
+        <a class="step-node" href="#s1">
+          <div class="step-circle">2</div>
+          <div class="step-details">
+            <span class="step-label" data-i="n2">Detect</span>
+            <span class="step-subtext">Lifetime Auto-Detect</span>
+          </div>
+        </a>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" data-s="" data-n="3">
+        <a class="step-node" href="#s3">
+          <div class="step-circle">3</div>
+          <div class="step-details">
+            <span class="step-label" data-i="n3">Adjust</span>
+            <span class="step-subtext">Filter &amp; Scale</span>
+          </div>
+        </a>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" data-s="" data-n="4">
+        <a class="step-node" href="#s4">
+          <div class="step-circle">4</div>
+          <div class="step-details">
+            <span class="step-label" data-i="n4">Preview</span>
+            <span class="step-subtext">A4 Staging &amp; Drag</span>
+          </div>
+        </a>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" data-s="" data-n="5">
+        <a class="step-node" href="#s5">
+          <div class="step-circle">5</div>
+          <div class="step-details">
+            <span class="step-label" data-i="n5">Export</span>
+            <span class="step-subtext">Direct Print / PDF</span>
+          </div>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="priv-banner" data-i="priv">
+    <span>🔒</span>
+    <span><strong>Your privacy is guaranteed:</strong> Photos never leave this browser. Processing, perspective transformation, and PDF compilation run entirely on your device with lifetime offline fallback.</span>
+  </div>
+
+  <p id="lib-err" class="banner" role="alert" style="display:none"></p>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN VIEW
+  ═══════════════════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- ── SECTION 1: UPLOAD & CORRECTION ── -->
+    <section id="s1">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <div class="section-icon-badge">📷</div>
+          <div>
+            <h2 data-i="n1">Upload &amp; Perspective Correction</h2>
+            <div class="section-desc">Drop images, use camera, or auto-detect card boundaries with lifetime dual-engine computer vision.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cards-grid" id="sides"></div>
+    </section>
+
+    <!-- ── SECTION 3: SIZE & ENHANCEMENT ── -->
+    <section id="s3">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <div class="section-icon-badge">✨</div>
+          <div>
+            <h2 data-i="size">Card Dimensions &amp; Image Enhancements</h2>
+            <div class="section-desc">Tune DPI, physical size in millimeters, exposure balance, contrast, and sharpness with live indicators.</div>
+          </div>
+        </div>
+        <button class="btn sm" id="btn-rst-enh">↺ Reset Adjustments</button>
+      </div>
+
+      <div class="control-grid">
+        <div class="ctrl">
+          <label class="ctrl-label" for="preset">Preset Format</label>
+          <select id="preset">
+            <option value="id1">ISO ID-1 (85.60 × 53.98 mm)</option>
+            <option value="nid">Bangladesh Smart NID (85.60 × 54.00 mm)</option>
+            <option value="custom">Custom Dimensions</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="iw">Width (mm)</label>
+          <input id="iw" type="number" step="0.01" value="85.6" min="1">
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="ih">Height (mm)</label>
+          <input id="ih" type="number" step="0.01" value="53.98" min="1">
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="idpi">Target Print DPI</label>
+          <select id="idpi">
+            <option value="150">150 DPI — Fast Draft</option>
+            <option value="300" selected>300 DPI — Standard Print Studio</option>
+            <option value="600">600 DPI — Ultra High-Def Studio</option>
+          </select>
+        </div>
+
+        <!-- 1. Live Number Indicator & Normal Properties Indicators -->
+        <div class="ctrl">
+          <div class="ctrl-label">
+            <span>Brightness</span>
+            <span class="ctrl-val-badge normal" id="badge-bri" title="Click to reset to Normal">0 · Normal</span>
+          </div>
+          <input id="ibri" type="range" min="-100" max="100" value="0">
+          <div class="slider-marks"><span>-100</span><span>0 (Normal)</span><span>+100</span></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-label">
+            <span>Contrast</span>
+            <span class="ctrl-val-badge normal" id="badge-con" title="Click to reset to Normal">0 · Normal</span>
+          </div>
+          <input id="icon" type="range" min="-100" max="100" value="0">
+          <div class="slider-marks"><span>-100</span><span>0 (Normal)</span><span>+100</span></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-label">
+            <span>Sharpness</span>
+            <span class="ctrl-val-badge normal" id="badge-shp" title="Click to reset to Normal">0 · Normal</span>
+          </div>
+          <input id="ishp" type="range" min="0" max="100" value="0">
+          <div class="slider-marks"><span>0 (Normal)</span><span>50</span><span>100</span></div>
+        </div>
+
+        <div class="ctrl">
+          <span class="ctrl-label">Color Filters</span>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label class="toggle-card">
+              <span>Grayscale Mode</span>
+              <input id="igray" type="checkbox">
+            </label>
+            <label class="toggle-card">
+              <span>Auto White Balance</span>
+              <input id="iwb" type="checkbox">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="nid-warn" class="banner" style="display:none">
+        <span>⚠</span>
+        <span>Bangladesh Smart NID size is editable — verify with your physical card for millimeter accuracy.</span>
+      </div>
+      <p id="out-sz" style="margin-top:14px; font-size:0.84rem; color:var(--text-muted); font-weight:500;"></p>
+    </section>
+
+    <!-- ── SECTION 4: A4 PRINT PREVIEW (CENTERED & MANUAL DRAGGING) ── -->
+    <section id="s4">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <div class="section-icon-badge">📄</div>
+          <div>
+            <h2 data-i="n4">A4 Sheet Staging &amp; Live Layout</h2>
+            <div class="section-desc">Vector preview of your cards. Choose <strong>Centered</strong> or <strong>drag &amp; drop cards directly</strong> on the page!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-grid" style="margin-bottom:16px;">
+        <div class="ctrl">
+          <label class="ctrl-label" for="imode">Layout Composition</label>
+          <select id="imode">
+            <option value="center" selected>🎯 Centered on Page (Front &amp; Back)</option>
+            <option value="manual">🖐️ Manual Positioning (Drag &amp; Drop anywhere)</option>
+            <option value="side">Front &amp; Back side-by-side</option>
+            <option value="stack">Front &amp; Back stacked vertically</option>
+            <option value="sep">Separate A4 pages per side</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="iorient">Sheet Orientation</label>
+          <select id="iorient">
+            <option value="p">Portrait (210 × 297 mm)</option>
+            <option value="l">Landscape (297 × 210 mm)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="imargin">Page Margin (mm)</label>
+          <input id="imargin" type="number" value="10" min="0">
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="igap">Card Spacing (mm)</label>
+          <input id="igap" type="number" value="5" min="0">
+        </div>
+        <div class="ctrl">
+          <label class="ctrl-label" for="icopies">Card Copies</label>
+          <input id="icopies" type="number" value="1" min="1" max="20">
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-label">Print Aids</span>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label class="toggle-card">
+              <span>Dimension Guides</span>
+              <input id="iguides" type="checkbox" checked>
+            </label>
+            <label class="toggle-card">
+              <span>Corner Cut Marks</span>
+              <input id="icuts" type="checkbox">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <p class="banner" id="fit-msg" role="alert" style="display:none;"></p>
+
+      <div class="a4-viewport">
+        <!-- Quick Alignment Toolbar -->
+        <div class="a4-preview-toolbar">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button class="btn sm" id="btn-snap-center" title="Snap both cards to the exact center of the page">🎯 Snap to Center</button>
+            <button class="btn sm" id="btn-snap-side" title="Arrange side by side in center">↔ Center Side-by-Side</button>
+            <button class="btn sm" id="btn-snap-stack" title="Arrange stacked in center">↕ Center Stacked</button>
+          </div>
+          <span class="pos-indicator" id="pos-info">💡 Tip: Drag cards directly on the sheet below to position anywhere</span>
+        </div>
+
+        <div class="pv" id="pv"></div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 5: EXPORT & STORE PRINT HUB ── -->
+    <section id="s5">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <div class="section-icon-badge">🚀</div>
+          <div>
+            <h2 data-i="export">Export Studio &amp; Store Printing</h2>
+            <div class="section-desc">One-click direct print for stores, high-resolution vector A4 PDF, or PNG bundle.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-card">
+        <!-- Primary Action: Direct One-Click Print for Stores -->
+        <div class="primary-export-row">
+          <button class="btn store-print export-hero-btn" id="btn-direct-print">
+            <span>🖨️</span> Direct Print (One-Click Store Print)
+          </button>
+          <button class="btn p export-hero-btn" id="btn-pdf" data-i="pdf">
+            <span>⬇</span> Download A4 PDF
+          </button>
+          <button class="btn" id="btn-zip">
+            <span>📦</span> Download ZIP Bundle
+          </button>
+        </div>
+
+        <div class="secondary-export-row">
+          <button class="btn sm" id="btn-pf">PNG Front</button>
+          <button class="btn sm" id="btn-pb">PNG Back</button>
+          <button class="btn sm" id="btn-cf" title="Copy Front PNG directly to clipboard">📋 Copy Front</button>
+          <button class="btn sm" id="btn-cb" title="Copy Back PNG directly to clipboard">📋 Copy Back</button>
+          <button class="btn sm" id="btn-cal" data-i="calib">🖨 50mm Calibration Sheet</button>
+          <button class="btn sm er" id="btn-clr" data-i="clear" style="margin-left:auto;">🗑 Reset All</button>
+        </div>
+
+        <p class="msg" id="status" role="status" style="font-size:0.88rem; font-weight:600;"></p>
+
+        <!-- PRINT GUIDE -->
+        <div class="print-guide-card">
+          <strong>💡 Store Print Guide (দোকানের জন্য জরুরি নির্দেশনা):</strong>
+          <div class="guide-steps">
+            <div class="guide-step-item">
+              <div class="guide-step-num">1</div>
+              <div>Click <b>Direct Print</b> (or press <b>Ctrl + P</b>). No need to download PDF!</div>
+            </div>
+            <div class="guide-step-item">
+              <div class="guide-step-num">2</div>
+              <div>In printer dialog, ensure Scale is set to <b>Actual Size (100%)</b> and Margins are <b>Default / None</b>.</div>
+            </div>
+            <div class="guide-step-item">
+              <div class="guide-step-num">3</div>
+              <div>The printed NID card will come out at exact 100% true physical size (85.6 × 54.0 mm).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div><!-- /#wrap -->
+
+<!-- ═══════════════════════════════════════════════════════
+     FAB & SHORTCUTS MODAL
+═══════════════════════════════════════════════════════ -->
+<button id="fab" aria-label="Direct Print">
+  <span>🖨️</span> Direct Print
+</button>
+
+<div class="overlay" id="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="sc-title" style="font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+        <span>⌨</span> Keyboard Shortcuts
+      </h2>
+      <button class="btn sm btn-icon" id="btn-close-sc" aria-label="Close modal">✕</button>
+    </div>
+    <div class="sc-grid">
+      <kbd>Ctrl P</kbd><span><strong>Direct One-Click Print</strong> (Store Mode)</span>
+      <kbd>?</kbd><span>Show this help panel</span>
+      <kbd>Ctrl Z</kbd><span>Undo front corner drag</span>
+      <kbd>Ctrl Y</kbd><span>Redo front corner drag</span>
+      <kbd>Alt Z</kbd><span>Undo back corner drag</span>
+      <kbd>Alt Y</kbd><span>Redo back corner drag</span>
+      <kbd>Ctrl ↵</kbd><span>Confirm both card boundaries</span>
+      <kbd>D</kbd><span>Auto-detect front card</span>
+      <kbd>Shift D</kbd><span>Auto-detect back card</span>
+      <kbd>T</kbd><span>Toggle Dark / Light theme</span>
+      <kbd>L</kbd><span>Toggle Language (English / বাংলা)</span>
+      <kbd>Esc</kbd><span>Close open modal</span>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════
+   DOM UTILITIES
+═══════════════════════════════════════════════════════ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function deb(fn, ms) {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST SYSTEM
+═══════════════════════════════════════════════════════ */
+function toast(msg, type = 'info', dur = 3800) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.setAttribute('role', 'alert');
+  const ico = { info: 'ℹ️', ok: '✅', warn: '⚠️', err: '❌' }[type] || '';
+  el.innerHTML = `<span>${ico}</span><span>${msg}</span>`;
+  $('#toasts').appendChild(el);
+  if (dur > 0) {
+    setTimeout(() => {
+      el.style.animation = 'toastSlideOut 0.22s ease forwards';
+      setTimeout(() => el.remove(), 230);
+    }, dur);
+  }
+  return el;
+}
+
+/* ═══════════════════════════════════════════════════════
+   INTERNATIONALIZATION (EN / BN) & THEME
+═══════════════════════════════════════════════════════ */
+const TBN = {
+  title: 'বাংলাদেশ আইডি কার্ড স্টুডিও প্রো',
+  priv: '🔒 আপনার আইডি কার্ডের ছবি ডিভাইস ছেড়ে যায় না। সকল প্রক্রিয়া ব্রাউজারে সম্পূর্ণ অফলাইনে সম্পাদিত হয়।',
+  n1: '১ আপলোড ও সংশোধন',
+  n2: '২ শনাক্তকরণ',
+  n3: '৩ মাপ ও ফিল্টার',
+  n4: '৪ A4 লেআউট প্রিভিউ',
+  n5: '৫ এক্সপোর্ট ও সরাসরি প্রিন্ট',
+  front: 'সামনের দিক (Front)',
+  back: 'পেছনের দিক (Back)',
+  drop: 'ছবি বাছুন বা এখানে টেনে আনুন',
+  camera: '📷 ক্যামেরা',
+  remove: 'মুছুন',
+  auto: 'স্বয়ংক্রিয় শনাক্তকরণ',
+  rot: 'ঘোরান',
+  reset: 'রিসেট',
+  confirm: 'আমি ৪টি কোণ নিশ্চিত করেছি',
+  size: 'কার্ডের পরিমাপ ও ইমেজ ফিল্টার',
+  export: 'এক্সপোর্ট ও সরাসরি প্রিন্ট',
+  pdf: 'A4 প্রিন্ট PDF ডাউনলোড',
+  calib: '৫০ মিমি ক্যালিব্রেশন শিট',
+  clear: 'সব মুছুন'
+};
+const TEN = {};
+let LANG = localStorage.getItem('nid-lang') || 'en';
+
+function applyLang(l) {
+  LANG = l;
+  localStorage.setItem('nid-lang', l);
+  document.documentElement.lang = l;
+  $$('[data-i]').forEach(el => {
+    const k = el.dataset.i;
+    if (!(k in TEN)) TEN[k] = el.innerHTML;
+    el.innerHTML = (l === 'bn' && TBN[k]) ? TBN[k] : TEN[k];
+  });
+  $('#btn-lang').textContent = l === 'en' ? 'বাংলা' : 'English';
+}
+$('#btn-lang').onclick = () => applyLang(LANG === 'en' ? 'bn' : 'en');
+
+$('#btn-theme').onclick = () => {
+  const d = document.documentElement;
+  const n = d.dataset.theme === 'dark' ? 'light' : 'dark';
+  d.dataset.theme = n;
+  localStorage.setItem('nid-theme', n);
+};
+(() => {
+  const t = localStorage.getItem('nid-theme');
+  if (t) document.documentElement.dataset.theme = t;
+})();
+
+/* HTTPS environment notice */
+if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  $('#https-note').innerHTML = '<span style="color:var(--status-warn); font-size:0.75rem;">(HTTP Mode)</span>';
+}
+
+/* ═══════════════════════════════════════════════════════
+   APPLICATION STATE & MANUAL DRAG POSITIONS
+═══════════════════════════════════════════════════════ */
+const SIDES = ['front', 'back'];
+const blank = () => ({
+  src: null,
+  c: null,
+  ok: false,
+  rotDeg: 0,
+  out: null,
+  prev: '',
+  hist: [],
+  hIdx: -1,
+  qual: null
+});
+const S = { front: blank(), back: blank() };
+let cvOK = false;
+
+// Manual card positioning storage in mm (for free dragging on A4 page)
+const manualPos = {
+  front: { x: 15, y: 110 },
+  back:  { x: 108, y: 110 }
+};
+
+/* ═══════════════════════════════════════════════════════
+   BACKGROUND TASK INDICATOR
+═══════════════════════════════════════════════════════ */
+let busyN = 0;
+const busy = show => {
+  busyN = Math.max(0, busyN + (show ? 1 : -1));
+  $('#busy').style.display = busyN > 0 ? 'block' : 'none';
+};
+
+/* ═══════════════════════════════════════════════════════
+   THIRD-PARTY LIBRARIES (WITH MULTI-CDN & OFFLINE RESILIENCE)
+═══════════════════════════════════════════════════════ */
+function loadScriptWithFallbacks(urls, ok, fail) {
+  let idx = 0;
+  function tryNext() {
+    if (idx >= urls.length) { fail(); return; }
+    const s = document.createElement('script');
+    s.src = urls[idx++];
+    s.async = true;
+    s.onload = ok;
+    s.onerror = tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+
+function libErr(m) {
+  const e = $('#lib-err');
+  e.style.display = 'flex';
+  e.textContent = (e.textContent + ' ' + m).trim();
+}
+
+loadScriptWithFallbacks([
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+], () => {}, () => libErr('jsPDF library not available — Direct Print remains active.'));
+
+loadScriptWithFallbacks([
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+], () => {}, () => libErr('JSZip bundle library not available — ZIP package disabled.'));
+
+// Multi-CDN OpenCV Loader with Pure JS fallback
+loadScriptWithFallbacks([
+  'https://cdnjs.cloudflare.com/ajax/libs/opencv.js/4.9.0/opencv.min.js',
+  'https://docs.opencv.org/4.x/opencv.js',
+  'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.9.0-release.1/opencv.min.js'
+], () => {
+  const t0 = Date.now(), iv = setInterval(() => {
+    if (window.cv && cv.Mat) {
+      clearInterval(iv);
+      cvOK = true;
+      toast('OpenCV Acceleration Ready', 'ok', 2200);
+      SIDES.forEach(k => { if (S[k].src) autoDetect(k); });
+    } else if (Date.now() - t0 > 30000) {
+      clearInterval(iv);
+      // Not a fatal error because Pure JS Engine is ready!
+      console.log('OpenCV init delayed — Native Lifetime Engine is handling auto-detect.');
+    }
+  }, 250);
+}, () => {
+  console.log('Offline/CDN unavailable: Native Lifetime Edge Engine is active.');
+});
+
+/* ═══════════════════════════════════════════════════════
+   LIFETIME PURE-JAVASCRIPT DETECTOR & QUALITY ENGINE
+   (Works 100% offline without any external library)
+═══════════════════════════════════════════════════════ */
+function pureJsDetect(srcCanvas) {
+  const maxDim = 320;
+  const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
+  const w = Math.max(20, Math.round(srcCanvas.width * scale));
+  const h = Math.max(20, Math.round(srcCanvas.height * scale));
+
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const ctx = off.getContext('2d');
+  ctx.drawImage(srcCanvas, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+
+  const gray = new Float32Array(w * h);
+  let sum = 0, sumSq = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+    const idx = i >> 2;
+    gray[idx] = lum;
+    sum += lum;
+    sumSq += lum * lum;
+  }
+  const totalPix = w * h;
+  const meanLum = sum / totalPix;
+  const stdLum = Math.sqrt(Math.max(0, (sumSq / totalPix) - (meanLum * meanLum)));
+
+  // Edge energy via Sobel & Laplacian blur estimation
+  const edge = new Float32Array(w * h);
+  let blurSum = 0;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = y * w + x;
+      const gx = (-gray[idx - w - 1] + gray[idx - w + 1]) +
+                 (-2 * gray[idx - 1] + 2 * gray[idx + 1]) +
+                 (-gray[idx + w - 1] + gray[idx + w + 1]);
+      const gy = (-gray[idx - w - 1] - 2 * gray[idx - w] - gray[idx - w + 1]) +
+                 (gray[idx + w - 1] + 2 * gray[idx + w] + gray[idx + w + 1]);
+      edge[idx] = Math.hypot(gx, gy);
+
+      const lap = Math.abs(gray[idx - 1] + gray[idx + 1] + gray[idx - w] + gray[idx + w] - 4 * gray[idx]);
+      blurSum += lap * lap;
+    }
+  }
+  const blurScore = (blurSum / (totalPix || 1));
+
+  let eSum = 0;
+  for (let i = 0; i < edge.length; i++) eSum += edge[i];
+  const edgeThresh = Math.max(22, (eSum / edge.length) * 1.7);
+
+  // Inward boundary scanning from 4 sides
+  let minX = Math.round(w * 0.10), maxX = Math.round(w * 0.90);
+  let minY = Math.round(h * 0.10), maxY = Math.round(h * 0.90);
+
+  for (let x = 3; x < w * 0.38; x++) {
+    let count = 0;
+    for (let y = Math.round(h * 0.18); y < h * 0.82; y++) {
+      if (edge[y * w + x] > edgeThresh) count++;
+    }
+    if (count > (h * 0.15)) { minX = x; break; }
+  }
+
+  for (let x = w - 4; x > w * 0.62; x--) {
+    let count = 0;
+    for (let y = Math.round(h * 0.18); y < h * 0.82; y++) {
+      if (edge[y * w + x] > edgeThresh) count++;
+    }
+    if (count > (h * 0.15)) { maxX = x; break; }
+  }
+
+  for (let y = 3; y < h * 0.38; y++) {
+    let count = 0;
+    for (let x = Math.round(w * 0.18); x < w * 0.82; x++) {
+      if (edge[y * w + x] > edgeThresh) count++;
+    }
+    if (count > (w * 0.15)) { minY = y; break; }
+  }
+
+  for (let y = h - 4; y > h * 0.62; y--) {
+    let count = 0;
+    for (let x = Math.round(w * 0.18); x < w * 0.82; x++) {
+      if (edge[y * w + x] > edgeThresh) count++;
+    }
+    if (count > (w * 0.15)) { maxY = y; break; }
+  }
+
+  // Refine to standard ID-1 aspect ratio (~1.586) if distorted
+  const boxW = Math.max(12, maxX - minX);
+  const boxH = Math.max(12, maxY - minY);
+  const ratio = boxW / boxH;
+  if (ratio < 1.15 || ratio > 2.1) {
+    const targetH = Math.min(boxH, boxW / 1.586);
+    const targetW = targetH * 1.586;
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+    minX = Math.max(2, midX - targetW / 2);
+    maxX = Math.min(w - 2, midX + targetW / 2);
+    minY = Math.max(2, midY - targetH / 2);
+    maxY = Math.min(h - 2, midY + targetH / 2);
+  }
+
+  const q = [
+    [minX / scale, minY / scale],
+    [maxX / scale, minY / scale],
+    [maxX / scale, maxY / scale],
+    [minX / scale, maxY / scale]
+  ];
+
+  return {
+    best: { q, conf: 0.84 },
+    info: { blur: blurScore, mean: meanLum, std: stdLum }
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONFIGURATION ENGINE
+═══════════════════════════════════════════════════════ */
+const cfg = () => ({
+  w:      +$('#iw').value || 0,
+  h:      +$('#ih').value || 0,
+  dpi:    +$('#idpi').value,
+  mode:   $('#imode').value,
+  land:   $('#iorient').value === 'l',
+  m:      Math.max(0, +$('#imargin').value || 0),
+  g:      Math.max(0, +$('#igap').value || 0),
+  n:      cl(+$('#icopies').value | 0 || 1, 1, 20),
+  guides: $('#iguides').checked,
+  cuts:   $('#icuts').checked
+});
+const px = (mm, d) => Math.round(mm / 25.4 * d);
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS STORAGE
+═══════════════════════════════════════════════════════ */
+const PIDS = ['iw','ih','idpi','imode','iorient','imargin','igap','icopies','ibri','icon','ishp','igray','iwb','iguides','icuts','preset'];
+function savePrefs() {
+  const p = {};
+  PIDS.forEach(id => {
+    const e = $('#' + id);
+    if (!e) return;
+    p[id] = e.type === 'checkbox' ? e.checked : e.value;
+  });
+  p.manualPos = manualPos;
+  localStorage.setItem('nid-prefs-v3', JSON.stringify(p));
+}
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('nid-prefs-v3') || '{}');
+    PIDS.forEach(id => {
+      if (!(id in p)) return;
+      const e = $('#' + id);
+      if (!e) return;
+      e.type === 'checkbox' ? (e.checked = p[id]) : (e.value = p[id]);
+    });
+    if (p.manualPos) {
+      if (p.manualPos.front) manualPos.front = p.manualPos.front;
+      if (p.manualPos.back)  manualPos.back  = p.manualPos.back;
+    }
+  } catch {}
+}
+
+/* ═══════════════════════════════════════════════════════
+   A4 SHEET GEOMETRY ENGINE (CENTER & MANUAL INTEGRATION)
+═══════════════════════════════════════════════════════ */
+function layout(c) {
+  const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
+  const { w, h, m, g } = c;
+
+  // 1. Centered on Page (Front & Back placed in exact center)
+  if (c.mode === 'center') {
+    const totalW_side = 2 * w + g;
+    let pFront, pBack;
+
+    if (totalW_side <= (pw - 2 * m)) {
+      // Side by side fits in center
+      const startX = (pw - totalW_side) / 2;
+      const startY = (ph - h) / 2;
+      pFront = { s: 'front', x: startX, y: startY, w, h };
+      pBack  = { s: 'back',  x: startX + w + g, y: startY, w, h };
+    } else {
+      // Stacked vertically in center
+      const totalH_stack = 2 * h + g;
+      const startX = (pw - w) / 2;
+      const startY = (ph - totalH_stack) / 2;
+      pFront = { s: 'front', x: startX, y: startY, w, h };
+      pBack  = { s: 'back',  x: startX, y: startY + h + g, w, h };
+    }
+    const fits = w > 0 && h > 0 && pFront.x >= 0 && pFront.y >= 0;
+    return { pw, ph, fits, pages: [[pFront, pBack]] };
+  }
+
+  // 2. Manual Free Drag & Drop Positioning
+  if (c.mode === 'manual') {
+    const pFront = { s: 'front', x: manualPos.front.x, y: manualPos.front.y, w, h };
+    const pBack  = { s: 'back',  x: manualPos.back.x,  y: manualPos.back.y,  w, h };
+    const fits = w > 0 && h > 0 &&
+      pFront.x >= 0 && (pFront.x + w) <= pw && pFront.y >= 0 && (pFront.y + h) <= ph &&
+      pBack.x >= 0  && (pBack.x + w) <= pw  && pBack.y >= 0  && (pBack.y + h) <= ph;
+    return { pw, ph, fits, pages: [[pFront, pBack]] };
+  }
+
+  // 3. Grid / Sequential Modes (side, stack, sep)
+  const cells = [];
+  if (c.mode === 'sep') {
+    for (const s of SIDES) {
+      for (let k = 0; k < c.n; k++) {
+        cells.push({ w, h, p: [{ s, dx: 0, dy: 0 }], br: s === 'front' && k === c.n - 1 });
+      }
+    }
+  } else {
+    for (let k = 0; k < c.n; k++) {
+      cells.push(c.mode === 'side'
+        ? { w: 2 * w + g, h, p: [{ s: 'front', dx: 0, dy: 0 }, { s: 'back', dx: w + g, dy: 0 }] }
+        : { w, h: 2 * h + g, p: [{ s: 'front', dx: 0, dy: 0 }, { s: 'back', dx: 0, dy: h + g }] });
+    }
+  }
+
+  const fits = w > 0 && h > 0 && cells.every(q => q.w <= pw - 2 * m + 1e-9 && q.h <= ph - 2 * m + 1e-9);
+  const pages = [[]];
+  let x = m, y = m, rh = 0;
+  const np = () => { pages.push([]); x = m; y = m; rh = 0; };
+
+  for (const q of cells) {
+    if (x > m && x + q.w > pw - m + 1e-9) {
+      x = m; y += rh + g; rh = 0;
+    }
+    if (y + q.h > ph - m + 1e-9 && pages.at(-1).length) np();
+    q.p.forEach(p => pages.at(-1).push({ s: p.s, x: x + p.dx, y: y + p.dy, w, h }));
+    x += q.w + g;
+    rh = Math.max(rh, q.h);
+    if (q.br) np();
+  }
+  return { pw, ph, fits, pages: pages.filter(p => p.length) };
+}
+
+const marks = p => {
+  const o = 1, l = 3, { x, y, w, h } = p, r = [];
+  for (const [cx, sx] of [[x, -1], [x + w, 1]]) {
+    for (const [cy, sy] of [[y, -1], [y + h, 1]]) {
+      r.push([cx + sx * o, cy, cx + sx * (o + l), cy], [cx, cy + sy * o, cx, cy + sy * (o + l)]);
+    }
+  }
+  return r;
+};
+
+/* ═══════════════════════════════════════════════════════
+   EXIF ORIENTATION DETECTOR
+═══════════════════════════════════════════════════════ */
+async function getExifOrientation(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const v = new DataView(e.target.result);
+        if (v.getUint16(0, false) !== 0xFFD8) return res(1);
+        let off = 2;
+        while (off < v.byteLength) {
+          const mk = v.getUint16(off, false); off += 2;
+          if (mk === 0xFFE1) {
+            if (v.getUint32(off + 2, false) !== 0x45786966) return res(1);
+            const le = v.getUint16(off + 8, false) === 0x4949;
+            const ifd = off + 8 + v.getUint32(off + 12, le);
+            const tags = v.getUint16(ifd, le);
+            for (let i = 0; i < tags; i++) {
+              if (v.getUint16(ifd + 2 + i * 12, le) === 0x0112) {
+                return res(v.getUint16(ifd + 2 + i * 12 + 8, le));
+              }
+            }
+            return res(1);
+          } else if ((mk & 0xFF00) !== 0xFF00) break;
+          else off += v.getUint16(off, false);
+        }
+      } catch {}
+      res(1);
+    };
+    r.readAsArrayBuffer(file.slice(0, 65536));
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIFETIME AUTO-DETECT CONTROLLER (OPENCV + PURE JS)
+═══════════════════════════════════════════════════════ */
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+function orderPts(p) {
+  const s = p.map(q => q[0] + q[1]), d = p.map(q => q[0] - q[1]);
+  return [
+    p[s.indexOf(Math.min(...s))],
+    p[d.indexOf(Math.max(...d))],
+    p[s.indexOf(Math.max(...s))],
+    p[d.indexOf(Math.min(...d))]
+  ];
+}
+
+function qualScore(info) {
+  const sharp = cl(info.blur / 400 * 100, 0, 100);
+  const exp = 100 - Math.abs(info.mean - 128) / 128 * 100;
+  const contr = cl(info.std / 60 * 100, 0, 100);
+  return {
+    score: Math.round(sharp * 0.5 + exp * 0.3 + contr * 0.2),
+    sharp, exp, contr
+  };
+}
+
+function detectCV(src) {
+  const k = Math.min(1, 800 / Math.max(src.width, src.height));
+  const c = document.createElement('canvas');
+  c.width = src.width * k | 0;
+  c.height = src.height * k | 0;
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+
+  const m = cv.imread(c), g = new cv.Mat(), e = new cv.Mat(), lap = new cv.Mat(), mu = new cv.Mat(), sd = new cv.Mat();
+  const ker = cv.Mat.ones(3, 3, cv.CV_8U);
+  let best = null;
+  const info = {};
+
+  try {
+    cv.cvtColor(m, g, cv.COLOR_RGBA2GRAY);
+    cv.Laplacian(g, lap, cv.CV_64F);
+    cv.meanStdDev(lap, mu, sd);
+    info.blur = sd.data64F[0] ** 2;
+    cv.meanStdDev(g, mu, sd);
+    info.mean = mu.data64F[0];
+    info.std = sd.data64F[0];
+
+    cv.GaussianBlur(g, g, new cv.Size(5, 5), 0);
+    for (const [lo, hi] of [[50, 150], [20, 60]]) {
+      cv.Canny(g, e, lo, hi);
+      cv.dilate(e, e, ker);
+      const cs = new cv.MatVector(), hh = new cv.Mat();
+      cv.findContours(e, cs, hh, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+
+      for (let i = 0; i < cs.size(); i++) {
+        const cn = cs.get(i), ar = cv.contourArea(cn) / (c.width * c.height);
+        if (ar > 0.08 && ar < 0.97) {
+          const ap = new cv.Mat();
+          cv.approxPolyDP(cn, ap, 0.02 * cv.arcLength(cn, true), true);
+          if (ap.rows === 4 && cv.isContourConvex(ap)) {
+            const q = orderPts([0, 1, 2, 3].map(j => [ap.data32S[j * 2] / k, ap.data32S[j * 2 + 1] / k]));
+            const a = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2]));
+            const r = a < 1 ? 1 / a : a;
+            const conf = 0.6 * Math.max(0, 1 - Math.abs(r - 1.586) / 0.6) + 0.4 * Math.min(1, ar / 0.3);
+            if (!best || conf > best.conf) best = { q, conf };
+          }
+          ap.delete();
+        }
+        cn.delete();
+      }
+      cs.delete();
+      hh.delete();
+      if (best && best.conf > 0.6) break;
+    }
+  } finally {
+    [m, g, e, lap, mu, sd, ker].forEach(x => x.delete());
+  }
+  return { best, info };
+}
+
+// Unified Lifetime Auto-Detect: Tries OpenCV; if unavailable or failed, uses Pure JS engine
+function autoDetect(k) {
+  const s = S[k];
+  setMsg(k, '');
+  s.ok = false;
+  $('#' + k + '-ok').checked = false;
+
+  busy(true);
+  setTimeout(() => {
+    let result = null;
+    let engineName = 'Native Lifetime Engine';
+
+    if (cvOK && window.cv) {
+      try {
+        result = detectCV(s.src);
+        if (result && result.best && result.best.conf >= 0.5) {
+          engineName = 'OpenCV Accelerated Engine';
+        } else {
+          result = null; // Fallback to Pure JS
+        }
+      } catch (err) {
+        console.warn('OpenCV detect exception, switching to Pure JS:', err);
+        result = null;
+      }
+    }
+
+    if (!result) {
+      result = pureJsDetect(s.src);
+    }
+
+    try {
+      const { best, info } = result;
+      const w = [];
+      if (best) {
+        s.c = best.q;
+      } else {
+        s.c = defC(s);
+        w.push('Card boundaries approximate — review corners.');
+      }
+      s.qual = qualScore(info);
+      if (info.blur < 60) w.push('Soft focus detected.');
+      if (info.mean < 70) w.push('Low ambient light.');
+
+      const prev = $('#' + k + '-msg').textContent;
+      const lowPart = prev.includes('Low-resolution') ? prev.split('.')[0] + '. ' : '';
+      setMsg(k, lowPart + (w.join(' ') || `Card boundaries detected ✓ (${engineName})`), w.length ? 'warn' : 'ok');
+      pushH(k);
+      updateQUI(k, s.qual);
+    } catch (e) {
+      setMsg(k, 'Detection note: ' + e.message, 'err');
+    }
+    busy(false);
+    draw(k);
+    render(k);
+  }, 20);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PERSPECTIVE WARP ENGINE
+═══════════════════════════════════════════════════════ */
+function warp(s, wp, hp) {
+  if (!s.c) return null;
+  let q = s.c.map(p => [...p]);
+
+  if (s.rotDeg === 90)        q = [q[3], q[0], q[1], q[2]];
+  else if (s.rotDeg === 180)  q = [q[2], q[3], q[0], q[1]];
+  else if (s.rotDeg === 270)  q = [q[1], q[2], q[3], q[0]];
+
+  if (dist(q[0], q[3]) > dist(q[0], q[1])) q = [q[3], q[0], q[1], q[2]];
+
+  const out = document.createElement('canvas');
+  out.width = wp;
+  out.height = hp;
+
+  if (!cvOK || !window.cv) {
+    // Pure JS canvas crop fallback
+    const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    out.getContext('2d').drawImage(s.src, x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0, 0, 0, wp, hp);
+    return out;
+  }
+
+  const m = cv.imread(s.src), d = new cv.Mat();
+  const a = cv.matFromArray(4, 1, cv.CV_32FC2, q.flat());
+  const b = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, wp, 0, wp, hp, 0, hp]);
+  const M = cv.getPerspectiveTransform(a, b);
+
+  try {
+    cv.warpPerspective(m, d, M, new cv.Size(wp, hp), cv.INTER_CUBIC, cv.BORDER_REPLICATE);
+    cv.imshow(out, d);
+  } finally {
+    [m, d, a, b, M].forEach(x => x.delete());
+  }
+  return out;
+}
+
+/* ═══════════════════════════════════════════════════════
+   IMAGE ENHANCEMENT ENGINE
+═══════════════════════════════════════════════════════ */
+function enhance(raw) {
+  const c = document.createElement('canvas');
+  c.width = raw.width;
+  c.height = raw.height;
+  const x = c.getContext('2d');
+  x.drawImage(raw, 0, 0);
+
+  const bv = +$('#ibri').value * 2.55;
+  const kv = +$('#icon').value * 2.55;
+  const sh = +$('#ishp').value / 100;
+  const gr = $('#igray').checked;
+  const wb = $('#iwb').checked;
+
+  if (!bv && !kv && !sh && !gr && !wb) return c;
+
+  const id = x.getImageData(0, 0, c.width, c.height), p = id.data;
+
+  // ① Auto White Balance (Gray World algorithm)
+  if (wb) {
+    let rs = 0, gs = 0, bs = 0, n = p.length / 4;
+    for (let i = 0; i < p.length; i += 4) { rs += p[i]; gs += p[i + 1]; bs += p[i + 2]; }
+    const avg = (rs + gs + bs) / 3 / n;
+    const kr = avg / (rs / n || 1), kg = avg / (gs / n || 1), kb = avg / (bs / n || 1);
+    for (let i = 0; i < p.length; i += 4) {
+      p[i]     = cl(p[i] * kr, 0, 255);
+      p[i + 1] = cl(p[i + 1] * kg, 0, 255);
+      p[i + 2] = cl(p[i + 2] * kb, 0, 255);
+    }
+  }
+
+  // ② Grayscale Conversion
+  if (gr) {
+    for (let i = 0; i < p.length; i += 4) {
+      p[i] = p[i + 1] = p[i + 2] = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    }
+  }
+
+  // ③ Brightness & Contrast
+  const f = 259 * (kv + 255) / (255 * (259 - kv));
+  for (let i = 0; i < p.length; i += 4) {
+    for (let j = 0; j < 3; j++) {
+      p[i + j] = cl(f * (p[i + j] + bv - 128) + 128, 0, 255);
+    }
+  }
+
+  // ④ Unsharp Mask Sharpening
+  if (sh) {
+    const q = new Uint8ClampedArray(p), W = c.width, H = c.height;
+    for (let y = 1; y < H - 1; y++) {
+      for (let xx = 1; xx < W - 1; xx++) {
+        for (let j = 0; j < 3; j++) {
+          const i = (y * W + xx) * 4 + j;
+          p[i] = cl(q[i] + sh * (4 * q[i] - q[i - 4] - q[i + 4] - q[i - W * 4] - q[i + W * 4]), 0, 255);
+        }
+      }
+    }
+  }
+
+  x.putImageData(id, 0, 0);
+  return c;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER PIPELINE
+═══════════════════════════════════════════════════════ */
+async function render(k) {
+  const s = S[k];
+  if (!s.src || !s.c) return;
+
+  const c = cfg(), wp = px(c.w, c.dpi), hp = px(c.h, c.dpi);
+  if (wp < 10 || hp < 10) return;
+
+  busy(true);
+  await new Promise(r => setTimeout(r, 10));
+
+  try {
+    const raw = warp(s, wp, hp);
+    if (!raw) return;
+    s.out = enhance(raw);
+
+    const th = Math.round(400 * hp / wp);
+    for (const [id, src] of [['b', raw], ['a', s.out]]) {
+      const cn = $('#' + k + '-' + id);
+      cn.width = 400;
+      cn.height = th;
+      cn.getContext('2d').drawImage(src, 0, 0, 400, th);
+    }
+
+    const t = document.createElement('canvas');
+    t.width = 500;
+    t.height = Math.round(500 * hp / wp);
+    t.getContext('2d').drawImage(s.out, 0, 0, t.width, t.height);
+    s.prev = t.toDataURL('image/jpeg', 0.85);
+
+    if (s.qual) updateQUI(k, s.qual);
+  } catch (e) {
+    setMsg(k, 'Processing error: ' + e.message, 'err');
+    console.error(e);
+  } finally {
+    busy(false);
+  }
+  preview();
+}
+const renderAll = deb(() => SIDES.forEach(render), 160);
+
+/* ═══════════════════════════════════════════════════════
+   CORNER GEOMETRY & HISTORY STACK
+═══════════════════════════════════════════════════════ */
+const defC = s => {
+  if (!s.src) return [[0, 0], [100, 0], [100, 100], [0, 100]];
+  const W = s.src.width, H = s.src.height;
+  return [[W * 0.1, H * 0.1], [W * 0.9, H * 0.1], [W * 0.9, H * 0.9], [W * 0.1, H * 0.9]];
+};
+
+function pushH(k) {
+  const s = S[k];
+  if (!s.c) return;
+  s.hist = s.hist.slice(0, s.hIdx + 1);
+  s.hist.push(s.c.map(p => [...p]));
+  if (s.hist.length > 30) s.hist.shift();
+  s.hIdx = s.hist.length - 1;
+}
+
+function undoC(k) {
+  const s = S[k];
+  if (s.hIdx <= 0) return;
+  s.hIdx--;
+  s.c = s.hist[s.hIdx].map(p => [...p]);
+  s.ok = false;
+  $('#' + k + '-ok').checked = false;
+  draw(k);
+  render(k);
+  toast(`Undo (${k})`, 'info', 1200);
+}
+
+function redoC(k) {
+  const s = S[k];
+  if (s.hIdx >= s.hist.length - 1) return;
+  s.hIdx++;
+  s.c = s.hist[s.hIdx].map(p => [...p]);
+  s.ok = false;
+  $('#' + k + '-ok').checked = false;
+  draw(k);
+  render(k);
+  toast(`Redo (${k})`, 'info', 1200);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CORNER EDITOR CANVAS DRAWER
+═══════════════════════════════════════════════════════ */
+function draw(k) {
+  const s = S[k];
+  if (!s.src) return;
+  const cn = $('#' + k + '-ed'), x = cn.getContext('2d');
+  if (cn.width !== s.src.width) {
+    cn.width = s.src.width;
+    cn.height = s.src.height;
+  }
+  x.drawImage(s.src, 0, 0);
+
+  const r = 16 * s.src.width / (cn.getBoundingClientRect().width || s.src.width);
+  x.lineWidth = r / 4;
+  x.strokeStyle = '#2563eb';
+  x.fillStyle = 'rgba(37, 99, 235, 0.16)';
+  x.beginPath();
+  s.c.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p));
+  x.closePath();
+  x.fill();
+  x.stroke();
+
+  const lbs = ['1', '2', '3', '4'];
+  s.c.forEach((p, i) => {
+    x.fillStyle = '#2563eb';
+    x.beginPath();
+    x.arc(p[0], p[1], r, 0, Math.PI * 2);
+    x.fill();
+    x.lineWidth = r / 5;
+    x.strokeStyle = '#ffffff';
+    x.stroke();
+
+    x.fillStyle = '#ffffff';
+    x.font = `bold ${Math.round(r * 0.9)}px system-ui, sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(lbs[i], p[0], p[1]);
+  });
+}
+
+function updateQUI(k, q) {
+  const el = $('#' + k + '-qual');
+  if (!el || !q) return;
+  const col = q.score >= 75 ? 'var(--status-ok)' : q.score >= 45 ? 'var(--status-warn)' : 'var(--status-err)';
+  const label = q.score >= 75 ? 'Optimal Scan' : q.score >= 45 ? 'Acceptable' : 'Low Quality';
+  el.innerHTML = `
+<div class="quality-card">
+  <div class="q-row">
+    <span>Scan Quality: <strong>${label}</strong></span>
+    <span class="q-num" style="color:${col}">${q.score}/100</span>
+  </div>
+  <div class="q-bar"><div class="q-fill" style="width:${q.score}%;background:${col}"></div></div>
+  <div class="q-sub">Sharpness: ${Math.round(q.sharp)}% · Exposure: ${Math.round(q.exp)}% · Dynamic Range: ${Math.round(q.contr)}%</div>
+</div>`;
+}
+
+function initSlider(k) {
+  const wrap = $('#' + k + '-ba');
+  if (!wrap) return;
+  let pct = 50, drag = false;
+
+  function update(cx) {
+    const r = wrap.getBoundingClientRect();
+    pct = cl((cx - r.left) / r.width * 100, 2, 98);
+    const aCn = $('#' + k + '-a');
+    const line = $('#' + k + '-bal');
+    const knob = $('#' + k + '-bak');
+    if (aCn) aCn.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    if (line) line.style.left = pct + '%';
+    if (knob) {
+      knob.style.left = pct + '%';
+      knob.style.transform = 'translate(-50%, -50%)';
+    }
+  }
+
+  wrap.addEventListener('pointerdown', e => {
+    drag = true;
+    wrap.setPointerCapture(e.pointerId);
+    update(e.clientX);
+  });
+  wrap.addEventListener('pointermove', e => { if (drag) update(e.clientX); });
+  wrap.addEventListener('pointerup', () => { drag = false; });
+}
+
+function setMsg(k, text, type = '') {
+  const el = $('#' + k + '-msg');
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = text ? 'block' : 'none';
+  el.className = 'banner' + (type === 'ok' ? ' priv-banner' : type === 'err' ? ' banner err' : '');
+  if (type === 'err') {
+    el.style.background = 'var(--status-err-bg)';
+    el.style.borderColor = 'var(--status-err-border)';
+    el.style.color = 'var(--status-err)';
+  } else if (type === 'warn') {
+    el.style.background = 'var(--status-warn-bg)';
+    el.style.borderColor = 'var(--status-warn-border)';
+    el.style.color = 'var(--status-warn)';
+  } else if (type === 'ok') {
+    el.style.background = 'var(--status-ok-bg)';
+    el.style.borderColor = 'var(--status-ok-border)';
+    el.style.color = 'var(--status-ok)';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDE CARD COMPONENT INITIALIZER
+═══════════════════════════════════════════════════════ */
+function setup(k) {
+  const s = S[k], $k = i => $('#' + k + '-' + i);
+
+  const pick = f => f && load(k, f);
+  $k('f').onchange = e => pick(e.target.files[0]);
+  $k('c').onchange = e => pick(e.target.files[0]);
+  $k('cam').onclick = () => $k('c').click();
+
+  const dz = $k('drop');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('on'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('on');
+    pick(e.dataTransfer.files[0]);
+  });
+  dz.addEventListener('click', () => $k('f').click());
+  dz.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      $k('f').click();
+    }
+  });
+
+  $k('rm').onclick = () => remove(k);
+  $k('auto').onclick = () => autoDetect(k);
+  $k('rs').onclick = () => {
+    if (!s.src) return;
+    s.c = defC(s);
+    s.rotDeg = 0;
+    s.ok = false;
+    pushH(k);
+    $k('ok').checked = false;
+    draw(k);
+    render(k);
+  };
+  $k('rcw').onclick = () => {
+    s.rotDeg = (s.rotDeg + 90) % 360;
+    s.ok = false;
+    $k('ok').checked = false;
+    render(k);
+  };
+  $k('rccw').onclick = () => {
+    s.rotDeg = (s.rotDeg + 270) % 360;
+    s.ok = false;
+    $k('ok').checked = false;
+    render(k);
+  };
+  $k('z').oninput = e => {
+    $k('ed').style.width = e.target.value + '%';
+    draw(k);
+  };
+  $k('ok').onchange = e => {
+    s.ok = e.target.checked;
+    preview();
+    updateStepper();
+  };
+
+  // Corner Canvas Dragging
+  const ed = $k('ed'), box = $k('box');
+  let drag = null, pan = null;
+
+  const pt = e => {
+    const r = ed.getBoundingClientRect(), t = S[k];
+    return [
+      (e.clientX - r.left) * t.src.width / r.width,
+      (e.clientY - r.top) * t.src.height / r.height
+    ];
+  };
+
+  ed.onpointerdown = e => {
+    if (!s.src) return;
+    const p = pt(e), r = 22 * s.src.width / (ed.getBoundingClientRect().width || 1);
+    let bi = -1, bd = r;
+    s.c.forEach((c, i) => {
+      const d = dist(c, p);
+      if (d < bd) { bd = d; bi = i; }
+    });
+    ed.setPointerCapture(e.pointerId);
+    if (bi >= 0) drag = bi;
+    else pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop };
+  };
+
+  ed.onpointermove = e => {
+    if (drag !== null) {
+      S[k].c[drag] = pt(e);
+      draw(k);
+    } else if (pan) {
+      box.scrollLeft = pan.l - (e.clientX - pan.x);
+      box.scrollTop = pan.t - (e.clientY - pan.y);
+    }
+  };
+
+  ed.onpointerup = () => {
+    if (drag !== null) {
+      pushH(k);
+      s.ok = false;
+      $k('ok').checked = false;
+      render(k);
+    }
+    drag = pan = null;
+  };
+
+  initSlider(k);
+}
+
+/* ═══════════════════════════════════════════════════════
+   IMAGE FILE INGESTION
+═══════════════════════════════════════════════════════ */
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
+async function load(k, f) {
+  if (!ALLOWED.includes(f.type)) {
+    const heic = f.name.match(/\.(heic|heif)$/i);
+    setMsg(k, heic ? 'Apple HEIC image format is not natively readable in browser. Please convert to JPG first.' : 'Unsupported format. Please upload JPG, PNG, WebP or AVIF.', 'err');
+    return;
+  }
+  if (f.size > 30e6) {
+    setMsg(k, 'File exceeds 30 MB size threshold.', 'err');
+    return;
+  }
+
+  busy(true);
+  const orient = f.type === 'image/jpeg' ? await getExifOrientation(f) : 1;
+  const u = URL.createObjectURL(f), im = new Image();
+  im.src = u;
+
+  try {
+    await im.decode();
+  } catch {
+    URL.revokeObjectURL(u);
+    setMsg(k, 'Unable to decode selected graphic data.', 'err');
+    busy(false);
+    return;
+  }
+
+  const swap = [6, 8].includes(orient);
+  const sc = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
+  let iw = im.naturalWidth * sc | 0, ih = im.naturalHeight * sc | 0;
+
+  const c = document.createElement('canvas');
+  if (swap) { c.width = ih; c.height = iw; } else { c.width = iw; c.height = ih; }
+
+  const ctx = c.getContext('2d');
+  ctx.save();
+  if (orient === 3) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+  else if (orient === 6) { ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); }
+  else if (orient === 8) { ctx.translate(0, c.height); ctx.rotate(-Math.PI / 2); }
+  ctx.drawImage(im, 0, 0, iw, ih);
+  ctx.restore();
+
+  im.src = '';
+  URL.revokeObjectURL(u);
+
+  const s = S[k];
+  s.src = c;
+  s.c = defC(s);
+  s.ok = false;
+  s.rotDeg = 0;
+  s.hist = [];
+  s.hIdx = -1;
+  pushH(k);
+
+  $('#' + k + '-wrap').hidden = false;
+  $('#' + k + '-ok').checked = false;
+  $('#' + k + '-ed').width = 0;
+  $('#' + k + '-ed').style.width = '100%';
+  $('#' + k + '-z').value = 100;
+
+  const lowRes = Math.min(im.naturalWidth, im.naturalHeight) < 600;
+  busy(false);
+  draw(k);
+  if (lowRes) setMsg(k, 'Image is below 600px resolution — print sharpness may be soft.', 'warn');
+  autoDetect(k);
+  updateStepper();
+  toast(`${k === 'front' ? 'Front' : 'Back'} card image loaded`, 'ok', 2200);
+}
+
+function remove(k) {
+  const s = S[k];
+  if (s.src) s.src.width = s.src.height = 0;
+  if (s.out) s.out.width = s.out.height = 0;
+  S[k] = blank();
+  $('#' + k + '-wrap').hidden = true;
+  $('#' + k + '-f').value = '';
+  $('#' + k + '-c').value = '';
+  $('#' + k + '-qual').innerHTML = '';
+  setMsg(k, '');
+  preview();
+  updateStepper();
+}
+
+/* ═══════════════════════════════════════════════════════
+   A4 SHEET VECTOR PREVIEW BUILDER & INTERACTIVE DRAGGING
+═══════════════════════════════════════════════════════ */
+function preview() {
+  const c = cfg(), L = layout(c);
+  $('#out-sz').textContent = `Target Card Scale: ${c.w.toFixed(2)} × ${c.h.toFixed(2)} mm = ${px(c.w, c.dpi)} × ${px(c.h, c.dpi)} px @ ${c.dpi} DPI`;
+
+  const fitMsgEl = $('#fit-msg');
+  if (L.fits) {
+    fitMsgEl.style.display = 'none';
+  } else {
+    fitMsgEl.style.display = 'flex';
+    fitMsgEl.innerHTML = '<span>⚠</span><span>Layout exceeds A4 printable boundaries. Adjust margins or drag cards into bounds.</span>';
+  }
+
+  $('#pv').innerHTML = L.pages.map((pg, i) => `
+<svg id="a4-svg-sheet" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
+  <rect x="${c.m}" y="${c.m}" width="${L.pw - 2 * c.m}" height="${L.ph - 2 * c.m}" fill="none" stroke="#cbd5e1" stroke-width=".35" stroke-dasharray="2 2"/>
+  ${pg.map(p => {
+    const s2 = S[p.s];
+    const im = s2.prev
+      ? `<image href="${s2.prev}" x="0" y="0" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`
+      : `<rect x="0" y="0" width="${p.w}" height="${p.h}" fill="#f1f5f9"/><text x="${p.w / 2}" y="${p.h / 2}" font-size="5" font-family="sans-serif" text-anchor="middle" fill="#94a3b8">${p.s.toUpperCase()}</text>`;
+
+    return `
+    <g class="drag-card" data-side="${p.s}" transform="translate(${p.x}, ${p.y})">
+      ${im}
+      <rect class="card-frame" x="0" y="0" width="${p.w}" height="${p.h}" fill="none" stroke="#334155" stroke-width=".3"/>
+      ${c.guides ? `<text x="0" y="${p.h + 4.2}" font-size="3.2" font-family="sans-serif" font-weight="600" fill="#2563eb">${p.s.toUpperCase()}: ${p.w.toFixed(1)}×${p.h.toFixed(1)} mm</text>` : ''}
+    </g>`
+    + (c.cuts ? marks(p).map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#0f172a" stroke-width=".25"/>`).join('') : '');
+  }).join('')}
+</svg>`).join('');
+
+  setupDragEventsOnSheet(L.pw, L.ph);
+
+  const why = [];
+  SIDES.forEach(k => {
+    if (!S[k].out) why.push(`${k} image missing`);
+    else if (!S[k].ok) why.push(`confirm ${k} corners`);
+  });
+  if (!L.fits) why.push('layout exceeds A4 sheet boundaries');
+
+  const ok = !why.length;
+  $('#btn-pdf').disabled = !ok || !window.jspdf;
+  $('#btn-direct-print').disabled = !ok;
+  $('#btn-quick-print').disabled = !ok;
+  $('#btn-zip').disabled = !ok;
+  SIDES.forEach((k, i) => {
+    const pok = !!(S[k].out && S[k].ok);
+    $(i ? '#btn-pb' : '#btn-pf').disabled = !pok;
+    $(i ? '#btn-cb' : '#btn-cf').disabled = !pok;
+  });
+
+  const st = $('#status');
+  st.textContent = ok ? '✓ Ready for Studio Print or PDF Export' : 'Export pending: ' + why.join(', ') + '.';
+  st.style.color = ok ? 'var(--status-ok)' : 'var(--status-warn)';
+
+  if (ok) $('#fab').classList.add('show');
+  else $('#fab').classList.remove('show');
+
+  updateStepper();
+  savePrefs();
+}
+
+/* ═══════════════════════════════════════════════════════
+   INTERACTIVE A4 CARD DRAGGING HANDLER
+═══════════════════════════════════════════════════════ */
+function setupDragEventsOnSheet(pw, ph) {
+  const svg = $('#a4-svg-sheet');
+  if (!svg) return;
+
+  const cardGroups = $$('.drag-card', svg);
+  cardGroups.forEach(g => {
+    const side = g.dataset.side;
+
+    g.onpointerdown = e => {
+      e.preventDefault();
+      g.setPointerCapture(e.pointerId);
+      g.classList.add('dragging');
+
+      const c = cfg();
+      // Ensure we switch to manual mode when user drags a card
+      if ($('#imode').value !== 'manual') {
+        // Sync current positions from layout
+        const curL = layout(c);
+        if (curL.pages[0]) {
+          curL.pages[0].forEach(item => {
+            if (manualPos[item.s]) {
+              manualPos[item.s].x = item.x;
+              manualPos[item.s].y = item.y;
+            }
+          });
+        }
+        $('#imode').value = 'manual';
+      }
+
+      const rect = svg.getBoundingClientRect();
+      const scaleX = pw / (rect.width || 1);
+      const scaleY = ph / (rect.height || 1);
+
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+      const startCardX = manualPos[side].x;
+      const startCardY = manualPos[side].y;
+
+      const posInfo = $('#pos-info');
+
+      g.onpointermove = pe => {
+        const dx = (pe.clientX - startClientX) * scaleX;
+        const dy = (pe.clientY - startClientY) * scaleY;
+
+        let newX = cl(startCardX + dx, 0, pw - c.w);
+        let newY = cl(startCardY + dy, 0, ph - c.h);
+
+        manualPos[side].x = Math.round(newX * 10) / 10;
+        manualPos[side].y = Math.round(newY * 10) / 10;
+
+        g.setAttribute('transform', `translate(${manualPos[side].x}, ${manualPos[side].y})`);
+        posInfo.textContent = `📍 ${side.toUpperCase()}: X: ${manualPos[side].x.toFixed(1)} mm, Y: ${manualPos[side].y.toFixed(1)} mm`;
+      };
+
+      g.onpointerup = g.onpointercancel = () => {
+        g.classList.remove('dragging');
+        g.onpointermove = null;
+        g.onpointerup = null;
+        g.onpointercancel = null;
+        preview();
+      };
+    };
+  });
+}
+
+// Alignment Toolbar Button Bindings
+$('#btn-snap-center').onclick = () => {
+  $('#imode').value = 'center';
+  preview();
+  toast('Cards centered on A4 page', 'ok', 1500);
+};
+
+$('#btn-snap-side').onclick = () => {
+  const c = cfg();
+  const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
+  const totalW = 2 * c.w + c.g;
+  const startX = Math.max(0, (pw - totalW) / 2);
+  const startY = Math.max(0, (ph - c.h) / 2);
+  manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+  manualPos.back  = { x: Math.round((startX + c.w + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
+  $('#imode').value = 'manual';
+  preview();
+  toast('Cards aligned side-by-side in center', 'ok', 1500);
+};
+
+$('#btn-snap-stack').onclick = () => {
+  const c = cfg();
+  const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
+  const totalH = 2 * c.h + c.g;
+  const startX = Math.max(0, (pw - c.w) / 2);
+  const startY = Math.max(0, (ph - totalH) / 2);
+  manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+  manualPos.back  = { x: Math.round(startX * 10) / 10, y: Math.round((startY + c.h + c.g) * 10) / 10 };
+  $('#imode').value = 'manual';
+  preview();
+  toast('Cards aligned stacked vertically in center', 'ok', 1500);
+};
+
+/* ═══════════════════════════════════════════════════════
+   STEPPER STATE SYNCHRONIZER
+═══════════════════════════════════════════════════════ */
+function updateStepper() {
+  const fi = !!S.front.src, bi = !!S.back.src;
+  const fo = !!(S.front.out && S.front.ok), bo = !!(S.back.out && S.back.ok);
+  const done = [fi || bi, fo || bo, fo || bo, fo && bo, false];
+  $$('.step').forEach((el, i) => {
+    el.dataset.s = done[i] ? 'done' : (i === 0 || (i > 0 && done[i - 1])) ? 'active' : '';
+    const c = el.querySelector('.step-circle');
+    if (c) c.textContent = done[i] ? '✓' : (i + 1);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   3. ONE-CLICK DIRECT STORE PRINT SYSTEM
+═══════════════════════════════════════════════════════ */
+function directPrint() {
+  const unconfirmed = SIDES.filter(k => S[k].src && !S[k].ok);
+  if (unconfirmed.length > 0) {
+    if (!confirm(`Card boundaries for ${unconfirmed.join(' & ')} are not confirmed. Confirm and proceed to print now?`)) return;
+    unconfirmed.forEach(k => { S[k].ok = true; $('#' + k + '-ok').checked = true; });
+    preview();
+  }
+
+  const c = cfg(), L = layout(c);
+  if (!L.fits) {
+    alert('Warning: Current card positions exceed printable paper boundaries. Please adjust positions or margins before printing.');
+  }
+
+  const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
+
+  // Dynamically set @page orientation
+  let styleEl = $('#print-page-style');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'print-page-style';
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `@page { size: A4 ${c.land ? 'landscape' : 'portrait'}; margin: 0; }`;
+
+  const mount = $('#print-mount');
+  mount.innerHTML = L.pages.map(pg => `
+    <div class="print-page" style="position:relative; width:${pw}mm; height:${ph}mm; page-break-after:always; overflow:hidden; background:#fff;">
+      ${pg.map(p => {
+        const s = S[p.s];
+        if (!s || !s.out) return '';
+        const imgUrl = s.out.toDataURL('image/jpeg', 0.98);
+        let outHtml = `<img src="${imgUrl}" style="position:absolute; left:${p.x}mm; top:${p.y}mm; width:${p.w}mm; height:${p.h}mm; object-fit:fill; display:block;" alt="${p.s}">`;
+
+        if (c.cuts) {
+          outHtml += `<svg style="position:absolute; left:0; top:0; width:${pw}mm; height:${ph}mm; pointer-events:none;">
+            ${marks(p).map(l => `<line x1="${l[0]}mm" y1="${l[1]}mm" x2="${l[2]}mm" y2="${l[3]}mm" stroke="#000" stroke-width="0.2mm"/>`).join('')}
+          </svg>`;
+        }
+        return outHtml;
+      }).join('')}
+    </div>
+  `).join('');
+
+  toast('Opening Print Dialog... Verify Scale is set to 100% / Actual Size', 'ok', 3500);
+
+  setTimeout(() => {
+    window.print();
+  }, 120);
+}
+
+$('#btn-direct-print').onclick = directPrint;
+$('#btn-quick-print').onclick = directPrint;
+$('#fab').onclick = directPrint;
+
+/* ═══════════════════════════════════════════════════════
+   DOCUMENT EXPORT ENGINE (PDF / ZIP)
+═══════════════════════════════════════════════════════ */
+function mkPdf(land) {
+  if (!window.jspdf) throw Error('jsPDF library not available');
+  return new jspdf.jsPDF({ orientation: land ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
+}
+
+function doPdf() {
+  try {
+    const c = cfg(), L = layout(c), d = mkPdf(c.land), im = {};
+    SIDES.forEach(k => { if (S[k].out) im[k] = S[k].out.toDataURL('image/jpeg', 0.96); });
+    L.pages.forEach((pg, i) => {
+      if (i) d.addPage('a4', c.land ? 'l' : 'p');
+      pg.forEach(p => {
+        d.addImage(im[p.s], 'JPEG', p.x, p.y, p.w, p.h);
+        if (c.cuts) {
+          d.setLineWidth(0.1);
+          marks(p).forEach(l => d.line(...l));
+        }
+      });
+    });
+    d.save('Bangladesh-ID-A4-Print.pdf');
+    toast('A4 Print PDF Generated & Downloaded', 'ok');
+  } catch (e) {
+    $('#status').textContent = 'PDF export error: ' + e.message;
+    toast('PDF generation error: ' + e.message, 'err');
+  }
+}
+$('#btn-pdf').onclick = doPdf;
+
+$('#btn-zip').onclick = async () => {
+  if (!window.JSZip) { toast('JSZip not yet initialized', 'warn'); return; }
+  try {
+    const zip = new JSZip();
+    for (const k of SIDES) {
+      if (S[k].out && S[k].ok) {
+        const b = await new Promise(r => S[k].out.toBlob(r, 'image/png'));
+        zip.file(`${k}-card-300dpi.png`, b);
+      }
+    }
+    const c = cfg(), L = layout(c), d = mkPdf(c.land), im = {};
+    SIDES.forEach(k => { if (S[k].out && S[k].ok) im[k] = S[k].out.toDataURL('image/jpeg', 0.96); });
+    L.pages.forEach((pg, i) => {
+      if (i) d.addPage('a4', c.land ? 'l' : 'p');
+      pg.forEach(p => { if (im[p.s]) d.addImage(im[p.s], 'JPEG', p.x, p.y, p.w, p.h); });
+    });
+    zip.file('A4-Print-Sheet.pdf', d.output('blob'));
+    const b = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'ID-Card-Package.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('ZIP Package Download Complete', 'ok');
+  } catch (e) {
+    toast('ZIP packaging error: ' + e.message, 'err');
+  }
+};
+
+[['#btn-pf', 'front'], ['#btn-pb', 'back']].forEach(([id, k]) => {
+  $(id).onclick = () => {
+    S[k].out.toBlob(b => {
+      const a = document.createElement('a'), u = URL.createObjectURL(b);
+      a.href = u;
+      a.download = `${k}-card-enhanced.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+      toast(`${k.toUpperCase()} PNG saved`, 'ok');
+    });
+  };
+});
+
+[['#btn-cf', 'front'], ['#btn-cb', 'back']].forEach(([id, k]) => {
+  $(id).onclick = async () => {
+    if (!navigator.clipboard?.write) { toast('Clipboard API unavailable in this browser', 'warn'); return; }
+    try {
+      const b = await new Promise(r => S[k].out.toBlob(r, 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+      toast(`${k.toUpperCase()} copied to clipboard!`, 'ok');
+    } catch (e) {
+      toast('Clipboard write failed: ' + e.message, 'err');
+    }
+  };
+});
+
+$('#btn-cal').onclick = () => {
+  try {
+    const d = mkPdf(false);
+    d.setFontSize(14);
+    d.text('Bangladesh ID Studio — 50 mm Calibration Sheet', 15, 20);
+    d.setFontSize(9.5);
+    d.text('1. Print at 100% / Actual Size with "Fit to Page" turned OFF.', 15, 28);
+    d.text('2. Measure the printed test square below with an accurate ruler.', 15, 34);
+    d.text('3. If the square is not exactly 50.0 mm × 50.0 mm, adjust your printer driver scaling factor.', 15, 40);
+
+    d.setLineWidth(0.6);
+    d.rect(80, 60, 50, 50);
+    d.setFontSize(10);
+    d.text('50.0 mm', 98, 88);
+
+    for (let i = 0; i <= 50; i += 5) {
+      const lw = i % 10 === 0 ? 0.5 : 0.2;
+      d.setLineWidth(lw);
+      const h = i % 10 === 0 ? 3 : 1.5;
+      d.line(80 + i, 58, 80 + i, 58 + h);
+      d.line(78, 60 + i, 78 + h, 60 + i);
+    }
+    d.save('Printer-Calibration-50mm.pdf');
+    toast('Calibration Sheet PDF Saved', 'ok');
+  } catch (e) {
+    toast('Error: ' + e.message, 'err');
+  }
+};
+
+$('#btn-clr').onclick = () => {
+  if (confirm('Clear both card sides and reset the current studio session?')) {
+    SIDES.forEach(remove);
+    toast('Session cleared', 'info');
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
+   KEYBOARD SHORTCUTS DISPATCHER (INCL. CTRL+P FOR STORE)
+═══════════════════════════════════════════════════════ */
+const openSC = () => $('#sc-modal').classList.add('open');
+const closeSC = () => $('#sc-modal').classList.remove('open');
+$('#btn-sc').onclick = openSC;
+$('#btn-close-sc').onclick = closeSC;
+$('#sc-modal').onclick = e => { if (e.target === $('#sc-modal')) closeSC(); };
+
+document.addEventListener('keydown', e => {
+  // Store shortcut: Ctrl+P triggers direct print
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
+    e.preventDefault();
+    directPrint();
+    return;
+  }
+
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  if (e.key === '?' || e.key === '/') { e.preventDefault(); openSC(); return; }
+  if (e.key === 'Escape') { closeSC(); return; }
+  if (e.key === 't' || e.key === 'T') { $('#btn-theme').click(); return; }
+  if (e.key === 'l' || e.key === 'L') { $('#btn-lang').click(); return; }
+  if (e.key === 'd' || e.key === 'D') { e.shiftKey ? autoDetect('back') : autoDetect('front'); return; }
+
+  if (e.ctrlKey && !e.altKey) {
+    if (e.key === 'z') { e.preventDefault(); undoC('front'); return; }
+    if (e.key === 'y') { e.preventDefault(); redoC('front'); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      SIDES.forEach(k => { S[k].ok = true; $('#' + k + '-ok').checked = true; });
+      preview();
+      return;
+    }
+  }
+  if (e.altKey) {
+    if (e.key === 'z') { e.preventDefault(); undoC('back'); return; }
+    if (e.key === 'y') { e.preventDefault(); redoC('back'); return; }
+  }
+});
+
+/* ═══════════════════════════════════════════════════════
+   1. LIVE NUMBER INDICATOR & NORMAL PROPERTIES HOOKS
+═══════════════════════════════════════════════════════ */
+function updateSliderBadges() {
+  const bri = +$('#ibri').value;
+  const con = +$('#icon').value;
+  const shp = +$('#ishp').value;
+
+  const bBri = $('#badge-bri');
+  if (bri === 0) {
+    bBri.textContent = '0 · Normal';
+    bBri.className = 'ctrl-val-badge normal';
+  } else {
+    bBri.textContent = `${bri > 0 ? '+' : ''}${bri} · ↺ Reset`;
+    bBri.className = 'ctrl-val-badge modified';
+  }
+
+  const bCon = $('#badge-con');
+  if (con === 0) {
+    bCon.textContent = '0 · Normal';
+    bCon.className = 'ctrl-val-badge normal';
+  } else {
+    bCon.textContent = `${con > 0 ? '+' : ''}${con} · ↺ Reset`;
+    bCon.className = 'ctrl-val-badge modified';
+  }
+
+  const bShp = $('#badge-shp');
+  if (shp === 0) {
+    bShp.textContent = '0% · Normal';
+    bShp.className = 'ctrl-val-badge normal';
+  } else {
+    bShp.textContent = `${shp}% · ↺ Reset`;
+    bShp.className = 'ctrl-val-badge modified';
+  }
+}
+
+// Click badge to immediately reset that property back to Normal (0)
+$('#badge-bri').onclick = () => { $('#ibri').value = 0; updateSliderBadges(); renderAll(); toast('Brightness reset to Normal (0)', 'info', 1200); };
+$('#badge-con').onclick = () => { $('#icon').value = 0; updateSliderBadges(); renderAll(); toast('Contrast reset to Normal (0)', 'info', 1200); };
+$('#badge-shp').onclick = () => { $('#ishp').value = 0; updateSliderBadges(); renderAll(); toast('Sharpness reset to Normal (0)', 'info', 1200); };
+
+/* ═══════════════════════════════════════════════════════
+   PRESETS & SLIDER CONTROLS BINDING
+═══════════════════════════════════════════════════════ */
+$('#preset').onchange = e => {
+  const v = e.target.value;
+  if (v === 'id1') { $('#iw').value = 85.60; $('#ih').value = 53.98; }
+  else if (v === 'nid') { $('#iw').value = 85.60; $('#ih').value = 54.00; }
+  $('#nid-warn').style.display = v === 'nid' ? 'flex' : 'none';
+  renderAll();
+  preview();
+};
+
+['iw', 'ih'].forEach(id => {
+  $('#' + id).oninput = () => {
+    $('#preset').value = 'custom';
+    $('#nid-warn').style.display = 'none';
+  };
+});
+
+['iw', 'ih', 'idpi', 'igray', 'iwb'].forEach(id => {
+  $('#' + id).addEventListener('change', renderAll);
+});
+
+['ibri', 'icon', 'ishp'].forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('input', () => {
+    updateSliderBadges();
+    renderAll();
+  });
+  el.addEventListener('change', () => {
+    updateSliderBadges();
+    renderAll();
+  });
+});
+
+['imode', 'iorient', 'imargin', 'igap', 'icopies', 'iguides', 'icuts', 'iw', 'ih'].forEach(id => {
+  $('#' + id).addEventListener('input', preview);
+});
+
+$('#btn-rst-enh').onclick = () => {
+  ['ibri', 'icon', 'ishp'].forEach(id => $('#' + id).value = 0);
+  $('#igray').checked = false;
+  $('#iwb').checked = false;
+  updateSliderBadges();
+  renderAll();
+  toast('Filters & adjustments reset to Normal', 'info', 1800);
+};
+
+/* ═══════════════════════════════════════════════════════
+   DYNAMIC CARDS TEMPLATE GENERATION
+═══════════════════════════════════════════════════════ */
+$('#sides').innerHTML = SIDES.map(k => `
+<article class="side-card">
+  <div class="card-top">
+    <span class="card-badge ${k}">${k === 'front' ? 'Front Side' : 'Back Side'}</span>
+    <button class="btn sm er" id="${k}-rm" data-i="remove">✕ Clear</button>
+  </div>
+
+  <div class="drop" id="${k}-drop" tabindex="0" role="button" aria-label="Upload ${k} card image">
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden id="${k}-f">
+    <div class="drop-icon-circle">📂</div>
+    <div class="drop-title" data-i="drop">Choose or drop an image here</div>
+    <div class="drop-sub">JPG, PNG, WebP or AVIF (Up to 30 MB)</div>
+  </div>
+
+  <div class="toolbar-group" style="justify-content:center;">
+    <button class="btn sm" id="${k}-cam" data-i="camera">📷 Take Photo</button>
+    <input type="file" accept="image/*" capture="environment" hidden id="${k}-c">
+  </div>
+
+  <div id="${k}-wrap" hidden class="ed-container">
+    <div class="ed-box" id="${k}-box">
+      <canvas id="${k}-ed" aria-label="${k} boundary editor"></canvas>
+    </div>
+
+    <div class="canvas-toolbar">
+      <div class="toolbar-group">
+        <button class="btn sm p" id="${k}-auto" data-i="auto">✨ Auto Detect</button>
+        <button class="btn sm btn-icon" id="${k}-rccw" title="Rotate 90° CCW">↺</button>
+        <button class="btn sm btn-icon" id="${k}-rcw"  title="Rotate 90° CW">↻</button>
+        <button class="btn sm" id="${k}-rs" data-i="reset">Reset</button>
+      </div>
+      <div class="zoom-ctrl">
+        <span>🔍</span>
+        <input type="range" min="100" max="400" value="100" id="${k}-z" title="Editor Zoom">
+      </div>
+    </div>
+
+    <p id="${k}-msg" role="status" style="display:none;"></p>
+
+    <div class="confirm-box">
+      <label class="chk">
+        <input type="checkbox" id="${k}-ok">
+        <span data-i="confirm"><strong>I confirmed card corners</strong></span>
+      </label>
+    </div>
+
+    <div id="${k}-qual"></div>
+
+    <div class="ba-wrapper">
+      <div class="ba-header">
+        <span>Enhancement Comparison</span>
+        <span>Drag divider to compare</span>
+      </div>
+      <div class="ba" id="${k}-ba" title="Drag slider to compare raw vs enhanced result">
+        <canvas id="${k}-b" title="Raw Warped"></canvas>
+        <canvas id="${k}-a" class="ba-after" title="Enhanced"></canvas>
+        <div class="ba-line" id="${k}-bal"></div>
+        <div class="ba-knob" id="${k}-bak">⟺</div>
+        <span class="ba-lb">Before</span>
+        <span class="ba-la">After</span>
+      </div>
+    </div>
+  </div>
+</article>`).join('');
+
+/* ═══════════════════════════════════════════════════════
+   INITIALIZE APPLICATION
+═══════════════════════════════════════════════════════ */
+SIDES.forEach(setup);
+loadPrefs();
+applyLang(LANG);
+updateSliderBadges();
+preview();
+updateStepper();
+</script>
+</body>
+</html>
