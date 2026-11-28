@@ -328,6 +328,12 @@ body {
   font-size: 0.82rem;
   border-radius: var(--radius-xs);
 }
+.btn.sm.active {
+  background: var(--brand-primary);
+  color: #fff;
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-xs);
+}
 
 .btn.p {
   background: var(--brand-gradient);
@@ -1482,7 +1488,7 @@ kbd {
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">🪪</div>
       <div>
-        <h1 class="brand-title" data-i="title">Tahasan Compurtes</h1>
+        <h1 class="brand-title" data-i="title">Tahasan Computers</h1>
         <div class="brand-subtitle">
           <span class="status-pill private">
             <span class="pulse-dot"></span>
@@ -2229,6 +2235,7 @@ function loadPrefs() {
       if (p.manualPos.back)  manualPos.back  = p.manualPos.back;
     }
   } catch {}
+  if (typeof syncLayoutUI === 'function') syncLayoutUI($('#imode')?.value || 'center');
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -3010,8 +3017,11 @@ function preview() {
     fitMsgEl.innerHTML = '<span>⚠</span><span>Layout exceeds A4 printable boundaries. Adjust margins or drag cards into bounds.</span>';
   }
 
+  const curZoomBtn = $('.sheet-zoom-btn.active');
+  const szClass = curZoomBtn ? 'sheet-sz-' + curZoomBtn.dataset.sz : 'sheet-sz-md';
+
   $('#pv').innerHTML = L.pages.map((pg, i) => `
-<svg id="a4-svg-sheet" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
+<svg id="a4-svg-sheet" class="${szClass}" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
   <rect x="${c.m}" y="${c.m}" width="${L.pw - 2 * c.m}" height="${L.ph - 2 * c.m}" fill="none" stroke="#cbd5e1" stroke-width=".35" stroke-dasharray="2 2"/>
   <!-- Page Center Margin Guides in X-axis and Y-axis (Center Crosshair & Badges) -->
   <g class="page-center-guides" style="pointer-events:none;">
@@ -3109,6 +3119,7 @@ function setupDragEventsOnSheet(pw, ph) {
           });
         }
         $('#imode').value = 'manual';
+        syncLayoutUI('manual');
       }
 
       const rect = svg.getBoundingClientRect();
@@ -3155,37 +3166,101 @@ function setupDragEventsOnSheet(pw, ph) {
   });
 }
 
-// Alignment Toolbar Button Bindings
-$('#btn-snap-center').onclick = () => {
-  $('#imode').value = 'center';
-  preview();
-  toast('Cards centered on A4 page', 'ok', 1500);
-};
+/* ═══════════════════════════════════════════════════════
+   LAYOUT COMPOSITION & SYNCHRONIZATION ENGINE
+═══════════════════════════════════════════════════════ */
+function syncLayoutUI(mode) {
+  // 1. Sync Top Layout Composition Pills
+  $$('.mode-pill-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
 
-$('#btn-snap-side').onclick = () => {
+  // 2. Sync Quick Alignment Toolbar Buttons
+  $('#btn-snap-center')?.classList.toggle('active', mode === 'center');
+  $('#btn-snap-side')?.classList.toggle('active', mode === 'side');
+  $('#btn-snap-stack')?.classList.toggle('active', mode === 'stack');
+
+  // 3. Sync underlying <select id="imode">
+  const sel = $('#imode');
+  if (sel && sel.value !== mode) {
+    sel.value = mode;
+  }
+}
+
+function setMode(mode, silent = false) {
   const c = cfg();
   const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
-  const totalW = 2 * c.w + c.g;
-  const startX = Math.max(0, (pw - totalW) / 2);
-  const startY = Math.max(0, (ph - c.h) / 2);
-  manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
-  manualPos.back  = { x: Math.round((startX + c.w + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
-  $('#imode').value = 'manual';
-  preview();
-  toast('Cards aligned side-by-side in center', 'ok', 1500);
-};
 
-$('#btn-snap-stack').onclick = () => {
-  const c = cfg();
-  const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
-  const totalH = 2 * c.h + c.g;
-  const startX = Math.max(0, (pw - c.w) / 2);
-  const startY = Math.max(0, (ph - totalH) / 2);
-  manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
-  manualPos.back  = { x: Math.round(startX * 10) / 10, y: Math.round((startY + c.h + c.g) * 10) / 10 };
-  $('#imode').value = 'manual';
+  if (mode === 'center') {
+    $('#imode').value = 'center';
+    if (!silent) toast('Layout: Centered on A4 page', 'ok', 1400);
+  } else if (mode === 'side') {
+    const totalW = 2 * c.w + c.g;
+    const startX = Math.max(0, (pw - totalW) / 2);
+    const startY = Math.max(0, (ph - c.h) / 2);
+    manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+    manualPos.back  = { x: Math.round((startX + c.w + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
+    $('#imode').value = 'manual';
+    if (!silent) toast('Layout: Front & Back side-by-side in center', 'ok', 1400);
+  } else if (mode === 'stack') {
+    const totalH = 2 * c.h + c.g;
+    const startX = Math.max(0, (pw - c.w) / 2);
+    const startY = Math.max(0, (ph - totalH) / 2);
+    manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+    manualPos.back  = { x: Math.round((startX + c.h + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
+    $('#imode').value = 'manual';
+    if (!silent) toast('Layout: Front & Back stacked vertically in center', 'ok', 1400);
+  } else if (mode === 'manual') {
+    // Populate manualPos from current layout positions if available
+    const curL = layout(c);
+    if (curL.pages && curL.pages[0]) {
+      curL.pages[0].forEach(item => {
+        if (manualPos[item.s]) {
+          manualPos[item.s].x = Math.round(item.x * 10) / 10;
+          manualPos[item.s].y = Math.round(item.y * 10) / 10;
+        }
+      });
+    }
+    $('#imode').value = 'manual';
+    if (!silent) toast('Layout: Manual Drag & Drop Positioning', 'info', 1400);
+  } else if (mode === 'sep') {
+    $('#imode').value = 'sep';
+    if (!silent) toast('Layout: Separate A4 pages per side', 'info', 1400);
+  }
+
+  syncLayoutUI(mode);
   preview();
-  toast('Cards aligned stacked vertically in center', 'ok', 1500);
+  savePrefs();
+}
+
+// 1. Bind Top Layout Composition Pill buttons
+$$('.mode-pill-btn').forEach(btn => {
+  btn.onclick = () => {
+    setMode(btn.dataset.mode);
+  };
+});
+
+// 2. Bind Quick Alignment Toolbar buttons
+$('#btn-snap-center').onclick = () => setMode('center');
+$('#btn-snap-side').onclick   = () => setMode('side');
+$('#btn-snap-stack').onclick  = () => setMode('stack');
+
+// 3. Bind Sheet Preview Zoom buttons
+$$('.sheet-zoom-btn').forEach(btn => {
+  btn.onclick = () => {
+    $$('.sheet-zoom-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const svg = $('#a4-svg-sheet');
+    if (svg) {
+      svg.classList.remove('sheet-sz-sm', 'sheet-sz-md', 'sheet-sz-lg');
+      svg.classList.add('sheet-sz-' + btn.dataset.sz);
+    }
+  };
+});
+
+// 4. Bind hidden select change fallback
+$('#imode').onchange = e => {
+  setMode(e.target.value);
 };
 
 /* ═══════════════════════════════════════════════════════
@@ -3592,6 +3667,7 @@ SIDES.forEach(setup);
 loadPrefs();
 applyLang(LANG);
 updateSliderBadges();
+syncLayoutUI($('#imode')?.value || 'center');
 preview();
 updateStepper();
 </script>
