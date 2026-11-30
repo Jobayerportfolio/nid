@@ -129,11 +129,20 @@ html {
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-app);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
   color: var(--text-main);
   line-height: 1.55;
   transition: background-color 0.25s ease, color 0.25s ease;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+[data-theme=dark] body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 50%);
 }
 
 [lang="bn"] body {
@@ -657,37 +666,54 @@ h2 {
   justify-content: center;
   gap: 10px;
   border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 32px 20px;
+  border-radius: var(--radius-lg);
+  padding: 34px 20px;
   text-align: center;
   color: var(--text-muted);
   background: var(--surface-alt);
   cursor: pointer;
   transition: var(--transition);
   outline: none;
+  position: relative;
+  overflow: hidden;
+}
+.drop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--brand-glow) 0%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.drop:hover::before, .drop.on::before {
+  opacity: 0.45;
 }
 .drop:hover, .drop.on {
   border-color: var(--brand-primary);
-  background: var(--brand-light);
+  background: var(--surface);
   color: var(--brand-primary);
-  transform: scale(0.995);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 .drop-icon-circle {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   color: var(--brand-primary);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  z-index: 1;
 }
 .drop:hover .drop-icon-circle {
-  transform: translateY(-2px);
+  transform: translateY(-3px) scale(1.06);
 }
 .drop-title {
   font-size: 0.95rem;
@@ -890,33 +916,43 @@ h2 {
 ═══════════════════════════════════════════════════════ */
 .control-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px;
 }
 
 .ctrl {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ctrl:hover {
+  border-color: var(--border-strong);
 }
 .ctrl-label {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
 }
 
 /* Number indicators & Normal property pill */
 .ctrl-val-badge {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   user-select: none;
   transition: var(--transition);
+  font-variant-numeric: tabular-nums;
 }
 .ctrl-val-badge.normal {
   background: var(--status-ok-bg);
@@ -939,12 +975,13 @@ h2 {
   font-size: 0.68rem;
   color: var(--text-subtle);
   padding: 0 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 input[type=text], input[type=number], select {
   font-family: inherit;
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -952,6 +989,7 @@ input[type=text], input[type=number], select {
   color: var(--text-main);
   transition: var(--transition);
   width: 100%;
+  font-variant-numeric: tabular-nums;
 }
 input:focus, select:focus {
   outline: none;
@@ -964,35 +1002,40 @@ input[type=range] {
   appearance: none;
   width: 100%;
   height: 6px;
-  background: var(--border);
+  background: var(--border-strong);
   border-radius: var(--radius-pill);
   outline: none;
   accent-color: var(--brand-primary);
   cursor: pointer;
+  margin: 4px 0;
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--brand-primary);
-  border: 2px solid #fff;
-  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  border: 2.5px solid var(--brand-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 input[type=range]::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px var(--brand-glow);
 }
 
 .toggle-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--surface-alt);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
   cursor: pointer;
   user-select: none;
   transition: var(--transition);
@@ -1001,10 +1044,34 @@ input[type=range]::-webkit-slider-thumb:hover {
   border-color: var(--border-strong);
 }
 .toggle-card input[type=checkbox] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--brand-primary);
+  -webkit-appearance: none;
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
   cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.toggle-card input[type=checkbox]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toggle-card input[type=checkbox]:checked {
+  background: var(--brand-primary);
+}
+.toggle-card input[type=checkbox]:checked::after {
+  transform: translateX(16px);
 }
 
 .chk {
@@ -1368,23 +1435,29 @@ kbd {
     padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
-    width: 210mm !important;
-    height: 297mm !important;
+    width: auto !important;
+    height: auto !important;
   }
   #wrap, #fab, #toasts, .overlay, #busy, .skip-link, .app-navbar, .stepper-container, .priv-banner {
     display: none !important;
   }
   #print-mount {
     display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 210mm !important;
-    height: 297mm !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
-    overflow: hidden !important;
+    overflow: visible !important;
+  }
+  .print-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 }
 
@@ -1460,8 +1533,41 @@ kbd {
 }
 
 /* ═══════════════════════════════════════════════════════
-   RESPONSIVE DESIGN
+   STUDIO WORKBENCH (SPLIT-SCREEN DOCK) & RESPONSIVE DESIGN
 ═══════════════════════════════════════════════════════ */
+.studio-workbench {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.workbench-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .studio-workbench {
+    grid-template-columns: 390px 1fr;
+    align-items: start;
+  }
+  .studio-workbench .control-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .studio-workbench .mode-pill-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .studio-workbench .mode-pill-btn {
+    min-width: calc(50% - 4px);
+    padding: 7px 10px;
+  }
+  .studio-workbench .a4-viewport {
+    position: sticky;
+    top: 86px;
+  }
+}
+
 @media (max-width: 768px) {
   #wrap { padding: 0 14px 40px; }
   .app-navbar { margin: 0 -14px 18px; padding: 12px 16px; }
@@ -1499,6 +1605,7 @@ kbd {
       </div>
     </div>
     <div class="nav-actions">
+      <span class="status-pill" id="print-counter" title="Cards printed/exported today (click to reset)" style="background:var(--brand-light); color:var(--brand-primary); border:1px solid var(--brand-glow); cursor:pointer;">🖨️ Today: 0</span>
       <!-- One-click Quick Print in Header for Storekeepers -->
       <button class="btn sm store-print" id="btn-quick-print" title="One-Click Direct Print (Store Mode)">
         <span>🖨️</span> Quick Print
@@ -1695,82 +1802,90 @@ kbd {
         </div>
       </div>
 
-      <div class="control-grid" style="margin-bottom:16px;">
-        <div class="ctrl" style="grid-column: 1 / -1;">
-          <label class="ctrl-label" for="imode">
-            <span>Layout Composition</span>
-            <span style="font-size:0.75rem; color:var(--text-subtle); font-weight:normal;">Click a preset or drag cards freely on the sheet</span>
-          </label>
-          <div class="mode-pill-bar" id="mode-pills">
-            <button type="button" class="mode-pill-btn active" data-mode="center">🎯 Centered</button>
-            <button type="button" class="mode-pill-btn" data-mode="manual">🖐️ Free Drag</button>
-            <button type="button" class="mode-pill-btn" data-mode="side">↔ Side-by-Side</button>
-            <button type="button" class="mode-pill-btn" data-mode="stack">↕ Stacked</button>
-            <button type="button" class="mode-pill-btn" data-mode="sep">📄 Separate</button>
-          </div>
-          <select id="imode" style="display:none;">
-            <option value="center" selected>🎯 Centered on Page (Front &amp; Back)</option>
-            <option value="manual">🖐️ Manual Positioning (Drag &amp; Drop anywhere)</option>
-            <option value="side">Front &amp; Back side-by-side</option>
-            <option value="stack">Front &amp; Back stacked vertically</option>
-            <option value="sep">Separate A4 pages per side</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label class="ctrl-label" for="iorient">Sheet Orientation</label>
-          <select id="iorient">
-            <option value="p">Portrait (210 × 297 mm)</option>
-            <option value="l">Landscape (297 × 210 mm)</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label class="ctrl-label" for="imargin">Page Margin (mm)</label>
-          <input id="imargin" type="number" value="10" min="0">
-        </div>
-        <div class="ctrl">
-          <label class="ctrl-label" for="igap">Card Spacing (mm)</label>
-          <input id="igap" type="number" value="5" min="0">
-        </div>
-        <div class="ctrl">
-          <label class="ctrl-label" for="icopies">Card Copies</label>
-          <input id="icopies" type="number" value="1" min="1" max="20">
-        </div>
-        <div class="ctrl">
-          <span class="ctrl-label">Print Aids</span>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <label class="toggle-card">
-              <span>Dimension Guides</span>
-              <input id="iguides" type="checkbox" checked>
-            </label>
-            <label class="toggle-card">
-              <span>Corner Cut Marks</span>
-              <input id="icuts" type="checkbox">
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <p class="banner" id="fit-msg" role="alert" style="display:none;"></p>
-
-      <div class="a4-viewport">
-        <!-- Quick Alignment & View Toolbar -->
-        <div class="a4-preview-toolbar">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button class="btn sm" id="btn-snap-center" title="Snap both cards to the exact center of the page">🎯 Snap to Center</button>
-            <button class="btn sm" id="btn-snap-side" title="Arrange side by side in center">↔ Center Side-by-Side</button>
-            <button class="btn sm" id="btn-snap-stack" title="Arrange stacked in center">↕ Center Stacked</button>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div class="sheet-zoom-btns" aria-label="Sheet preview size">
-              <button type="button" class="sheet-zoom-btn" data-sz="sm" title="Compact View (260px)">Fit</button>
-              <button type="button" class="sheet-zoom-btn active" data-sz="md" title="Standard View (340px)">100%</button>
-              <button type="button" class="sheet-zoom-btn" data-sz="lg" title="Large View (460px)">130%</button>
+      <div class="studio-workbench">
+        <div class="workbench-controls">
+          <div class="control-grid">
+            <div class="ctrl" style="grid-column: 1 / -1;">
+              <label class="ctrl-label" for="imode">
+                <span>Layout Composition</span>
+                <span style="font-size:0.74rem; color:var(--text-subtle); font-weight:normal;">Preset or drag freely</span>
+              </label>
+              <div class="mode-pill-bar" id="mode-pills">
+                <button type="button" class="mode-pill-btn active" data-mode="center">🎯 Centered</button>
+                <button type="button" class="mode-pill-btn" data-mode="manual">🖐️ Free Drag</button>
+                <button type="button" class="mode-pill-btn" data-mode="side">↔ Side-by-Side</button>
+                <button type="button" class="mode-pill-btn" data-mode="stack">↕ Stacked</button>
+                <button type="button" class="mode-pill-btn" data-mode="sep">📄 Separate</button>
+              </div>
+              <select id="imode" style="display:none;">
+                <option value="center" selected>🎯 Centered on Page (Front &amp; Back)</option>
+                <option value="manual">🖐️ Manual Positioning (Drag &amp; Drop anywhere)</option>
+                <option value="side">Front &amp; Back side-by-side</option>
+                <option value="stack">Front &amp; Back stacked vertically</option>
+                <option value="sep">Separate A4 pages per side</option>
+              </select>
             </div>
-            <span class="pos-indicator" id="pos-info">💡 Tip: Drag cards directly on sheet</span>
+            <div class="ctrl">
+              <label class="ctrl-label" for="iorient">Sheet Orientation</label>
+              <select id="iorient">
+                <option value="p">Portrait (210 × 297 mm)</option>
+                <option value="l">Landscape (297 × 210 mm)</option>
+              </select>
+            </div>
+            <div class="ctrl">
+              <label class="ctrl-label" for="imargin">Page Margin (mm)</label>
+              <input id="imargin" type="number" value="10" min="0">
+            </div>
+            <div class="ctrl">
+              <label class="ctrl-label" for="igap">Card Spacing (mm)</label>
+              <input id="igap" type="number" value="5" min="0">
+            </div>
+            <div class="ctrl">
+              <label class="ctrl-label" for="icopies">Card Copies</label>
+              <input id="icopies" type="number" value="1" min="1" max="20">
+            </div>
+            <div class="ctrl" style="grid-column: 1 / -1;">
+              <span class="ctrl-label">Print Aids</span>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+                <label class="toggle-card">
+                  <span>Dimension Guides</span>
+                  <input id="iguides" type="checkbox" checked>
+                </label>
+                <label class="toggle-card">
+                  <span>Corner Cut Marks</span>
+                  <input id="icuts" type="checkbox">
+                </label>
+                <label class="toggle-card" title="Print or export only 1 confirmed side without needing the back side">
+                  <span>Single-Side Only</span>
+                  <input id="isingle" type="checkbox">
+                </label>
+              </div>
+            </div>
           </div>
+
+          <p class="banner" id="fit-msg" role="alert" style="display:none;"></p>
         </div>
 
-        <div class="pv" id="pv"></div>
+        <div class="a4-viewport">
+          <!-- Quick Alignment & View Toolbar -->
+          <div class="a4-preview-toolbar">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="btn sm" id="btn-snap-center" title="Snap both cards to the exact center of the page">🎯 Snap to Center</button>
+              <button class="btn sm" id="btn-snap-side" title="Arrange side by side in center">↔ Center Side-by-Side</button>
+              <button class="btn sm" id="btn-snap-stack" title="Arrange stacked in center">↕ Center Stacked</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="sheet-zoom-btns" aria-label="Sheet preview size">
+                <button type="button" class="sheet-zoom-btn" data-sz="sm" title="Compact View (260px)">Fit</button>
+                <button type="button" class="sheet-zoom-btn active" data-sz="md" title="Standard View (340px)">100%</button>
+                <button type="button" class="sheet-zoom-btn" data-sz="lg" title="Large View (460px)">130%</button>
+              </div>
+              <span class="pos-indicator" id="pos-info">💡 Tip: Drag cards directly on sheet</span>
+            </div>
+          </div>
+
+          <div class="pv" id="pv"></div>
+        </div>
       </div>
     </section>
 
@@ -1787,6 +1902,12 @@ kbd {
       </div>
 
       <div class="export-card">
+        <!-- Customer / Custom File Name -->
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label for="icustname" style="font-size:0.84rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">📁 Customer / File Name:</label>
+          <input id="icustname" type="text" placeholder="Optional (e.g. Rahim_NID)" style="max-width:280px;">
+        </div>
+
         <!-- Primary Action: Direct One-Click Print for Stores -->
         <div class="primary-export-row">
           <button class="btn store-print export-hero-btn" id="btn-direct-print">
@@ -2203,14 +2324,21 @@ const cfg = () => ({
   g:      Math.max(0, +$('#igap').value || 0),
   n:      cl(+$('#icopies').value | 0 || 1, 1, 20),
   guides: $('#iguides').checked,
-  cuts:   $('#icuts').checked
+  cuts:   $('#icuts').checked,
+  single: $('#isingle').checked
 });
 const px = (mm, d) => Math.round(mm / 25.4 * d);
+const activeSides = c => {
+  if (!c.single) return SIDES;
+  if (S.front.src) return ['front'];
+  if (S.back.src) return ['back'];
+  return ['front'];
+};
 
 /* ═══════════════════════════════════════════════════════
    SETTINGS STORAGE
 ═══════════════════════════════════════════════════════ */
-const PIDS = ['iw','ih','idpi','imode','iorient','imargin','igap','icopies','ibri','icon','ishp','igray','iwb','iguides','icuts','preset'];
+const PIDS = ['iw','ih','idpi','imode','iorient','imargin','igap','icopies','ibri','icon','ishp','igray','iwb','iguides','icuts','isingle','preset'];
 function savePrefs() {
   const p = {};
   PIDS.forEach(id => {
@@ -2244,9 +2372,15 @@ function loadPrefs() {
 function layout(c) {
   const pw = c.land ? 297 : 210, ph = c.land ? 210 : 297;
   const { w, h, m, g } = c;
+  const sides = activeSides(c);
 
-  // 1. Centered on Page (Front & Back placed in exact center)
+  // 1. Centered on Page (Single or Front & Back placed in exact center)
   if (c.mode === 'center') {
+    if (sides.length === 1) {
+      const pSingle = { s: sides[0], x: (pw - w) / 2, y: (ph - h) / 2, w, h };
+      const fits = w > 0 && h > 0 && pSingle.x >= 0 && pSingle.y >= 0;
+      return { pw, ph, fits, pages: [[pSingle]] };
+    }
     const totalW_side = 2 * w + g;
     let pFront, pBack;
 
@@ -2270,20 +2404,17 @@ function layout(c) {
 
   // 2. Manual Free Drag & Drop Positioning
   if (c.mode === 'manual') {
-    const pFront = { s: 'front', x: manualPos.front.x, y: manualPos.front.y, w, h };
-    const pBack  = { s: 'back',  x: manualPos.back.x,  y: manualPos.back.y,  w, h };
-    const fits = w > 0 && h > 0 &&
-      pFront.x >= 0 && (pFront.x + w) <= pw && pFront.y >= 0 && (pFront.y + h) <= ph &&
-      pBack.x >= 0  && (pBack.x + w) <= pw  && pBack.y >= 0  && (pBack.y + h) <= ph;
-    return { pw, ph, fits, pages: [[pFront, pBack]] };
+    const items = sides.map(s => ({ s, x: manualPos[s].x, y: manualPos[s].y, w, h }));
+    const fits = w > 0 && h > 0 && items.every(p => p.x >= 0 && (p.x + w) <= pw && p.y >= 0 && (p.y + h) <= ph);
+    return { pw, ph, fits, pages: [items] };
   }
 
   // 3. Grid / Sequential Modes (side, stack, sep)
   const cells = [];
-  if (c.mode === 'sep') {
-    for (const s of SIDES) {
+  if (c.mode === 'sep' || sides.length === 1) {
+    for (const s of sides) {
       for (let k = 0; k < c.n; k++) {
-        cells.push({ w, h, p: [{ s, dx: 0, dy: 0 }], br: s === 'front' && k === c.n - 1 });
+        cells.push({ w, h, p: [{ s, dx: 0, dy: 0 }], br: sides.length > 1 && s === 'front' && k === c.n - 1 });
       }
     }
   } else {
@@ -2503,8 +2634,6 @@ function warp(s, wp, hp) {
   else if (s.rotDeg === 180)  q = [q[2], q[3], q[0], q[1]];
   else if (s.rotDeg === 270)  q = [q[1], q[2], q[3], q[0]];
 
-  if (dist(q[0], q[3]) > dist(q[0], q[1])) q = [q[3], q[0], q[1], q[2]];
-
   const out = document.createElement('canvas');
   out.width = wp;
   out.height = hp;
@@ -2684,7 +2813,7 @@ function redoC(k) {
 /* ═══════════════════════════════════════════════════════
    CORNER EDITOR CANVAS DRAWER
 ═══════════════════════════════════════════════════════ */
-function draw(k) {
+function draw(k, activeIdx = null) {
   const s = S[k];
   if (!s.src) return;
   const cn = $('#' + k + '-ed'), x = cn.getContext('2d');
@@ -2704,12 +2833,12 @@ function draw(k) {
   x.fill();
 
   // White under-stroke for crisp visibility on dark backgrounds
-  x.lineWidth = r * 0.44;
+  x.lineWidth = r * 0.20;
   x.strokeStyle = 'rgba(255, 255, 255, 0.85)';
   x.stroke();
 
   // Primary crisp blue stroke
-  x.lineWidth = r * 0.22;
+  x.lineWidth = r * 0.10;
   x.strokeStyle = '#2563eb';
   x.stroke();
 
@@ -2740,6 +2869,47 @@ function draw(k) {
     x.textBaseline = 'middle';
     x.fillText(lbs[i], p[0], p[1]);
   });
+
+  // 3. 3x Corner Magnifier Loupe while dragging a corner
+  if (activeIdx !== null && s.c[activeIdx]) {
+    const [px0, py0] = s.c[activeIdx];
+    const lr = Math.max(40, r * 3.8);
+    const zoom = 3.0;
+    const lx = cl(px0, lr + 8, s.src.width - lr - 8);
+    const ly = py0 - lr * 2.15 > 8 ? py0 - lr * 2.15 : Math.min(s.src.height - lr - 8, py0 + lr * 2.15);
+
+    x.save();
+    x.beginPath();
+    x.arc(lx, ly, lr, 0, Math.PI * 2);
+    x.closePath();
+    x.clip();
+    x.fillStyle = '#090d16';
+    x.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+    const srcW = (lr * 2) / zoom;
+    const srcH = (lr * 2) / zoom;
+    x.drawImage(s.src, px0 - srcW / 2, py0 - srcH / 2, srcW, srcH, lx - lr, ly - lr, lr * 2, lr * 2);
+
+    // Crosshair inside loupe
+    x.strokeStyle = 'rgba(37, 99, 235, 0.9)';
+    x.lineWidth = Math.max(1.5, r * 0.14);
+    x.beginPath();
+    x.moveTo(lx - lr * 0.55, ly); x.lineTo(lx + lr * 0.55, ly);
+    x.moveTo(lx, ly - lr * 0.55); x.lineTo(lx, ly + lr * 0.55);
+    x.stroke();
+    x.restore();
+
+    // Loupe border ring
+    x.save();
+    x.beginPath();
+    x.arc(lx, ly, lr, 0, Math.PI * 2);
+    x.lineWidth = Math.max(3, r * 0.28);
+    x.strokeStyle = '#ffffff';
+    x.stroke();
+    x.lineWidth = Math.max(1.5, r * 0.14);
+    x.strokeStyle = '#2563eb';
+    x.stroke();
+    x.restore();
+  }
 }
 
 function updateQUI(k, q) {
@@ -2846,18 +3016,38 @@ function setup(k) {
     draw(k);
     render(k);
   };
-  $k('rcw').onclick = () => {
-    s.rotDeg = (s.rotDeg + 90) % 360;
+  const rotateCanvas = deg => {
+    if (!s.src) return;
+    const W = s.src.width, H = s.src.height;
+    const c = document.createElement('canvas');
+    c.width = H;
+    c.height = W;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    if (deg === 90) {
+      ctx.translate(H, 0);
+      ctx.rotate(Math.PI / 2);
+      if (s.c) s.c = orderPts(s.c.map(([x, y]) => [H - y, x]));
+    } else {
+      ctx.translate(0, W);
+      ctx.rotate(-Math.PI / 2);
+      if (s.c) s.c = orderPts(s.c.map(([x, y]) => [y, W - x]));
+    }
+    ctx.drawImage(s.src, 0, 0);
+    ctx.restore();
+    s.src = c;
+    s.rotDeg = 0;
     s.ok = false;
+    s.hist = [];
+    s.hIdx = -1;
+    pushH(k);
     $k('ok').checked = false;
+    draw(k);
     render(k);
+    toast(`Rotated ${k} 90° ${deg === 90 ? 'CW' : 'CCW'}`, 'info', 1200);
   };
-  $k('rccw').onclick = () => {
-    s.rotDeg = (s.rotDeg + 270) % 360;
-    s.ok = false;
-    $k('ok').checked = false;
-    render(k);
-  };
+  $k('rcw').onclick = () => rotateCanvas(90);
+  $k('rccw').onclick = () => rotateCanvas(-90);
   $k('z').oninput = e => {
     $k('ed').style.width = e.target.value + '%';
     draw(k);
@@ -2889,14 +3079,14 @@ function setup(k) {
       if (d < bd) { bd = d; bi = i; }
     });
     ed.setPointerCapture(e.pointerId);
-    if (bi >= 0) drag = bi;
+    if (bi >= 0) { drag = bi; draw(k, drag); }
     else pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop };
   };
 
   ed.onpointermove = e => {
     if (drag !== null) {
       S[k].c[drag] = pt(e);
-      draw(k);
+      draw(k, drag);
     } else if (pan) {
       box.scrollLeft = pan.l - (e.clientX - pan.x);
       box.scrollTop = pan.t - (e.clientY - pan.y);
@@ -2908,6 +3098,7 @@ function setup(k) {
       pushH(k);
       s.ok = false;
       $k('ok').checked = false;
+      draw(k);
       render(k);
     }
     drag = pan = null;
@@ -3021,7 +3212,7 @@ function preview() {
   const szClass = curZoomBtn ? 'sheet-sz-' + curZoomBtn.dataset.sz : 'sheet-sz-md';
 
   $('#pv').innerHTML = L.pages.map((pg, i) => `
-<svg id="a4-svg-sheet" class="${szClass}" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
+<svg ${i === 0 ? 'id="a4-svg-sheet"' : ''} class="${szClass}" viewBox="0 0 ${L.pw} ${L.ph}" aria-label="A4 page ${i + 1}">
   <rect x="${c.m}" y="${c.m}" width="${L.pw - 2 * c.m}" height="${L.ph - 2 * c.m}" fill="none" stroke="#cbd5e1" stroke-width=".35" stroke-dasharray="2 2"/>
   <!-- Page Center Margin Guides in X-axis and Y-axis (Center Crosshair & Badges) -->
   <g class="page-center-guides" style="pointer-events:none;">
@@ -3061,7 +3252,7 @@ function preview() {
   setupDragEventsOnSheet(L.pw, L.ph);
 
   const why = [];
-  SIDES.forEach(k => {
+  activeSides(c).forEach(k => {
     if (!S[k].out) why.push(`${k} image missing`);
     else if (!S[k].ok) why.push(`confirm ${k} corners`);
   });
@@ -3179,12 +3370,6 @@ function syncLayoutUI(mode) {
   $('#btn-snap-center')?.classList.toggle('active', mode === 'center');
   $('#btn-snap-side')?.classList.toggle('active', mode === 'side');
   $('#btn-snap-stack')?.classList.toggle('active', mode === 'stack');
-
-  // 3. Sync underlying <select id="imode">
-  const sel = $('#imode');
-  if (sel && sel.value !== mode) {
-    sel.value = mode;
-  }
 }
 
 function setMode(mode, silent = false) {
@@ -3195,20 +3380,28 @@ function setMode(mode, silent = false) {
     $('#imode').value = 'center';
     if (!silent) toast('Layout: Centered on A4 page', 'ok', 1400);
   } else if (mode === 'side') {
-    const totalW = 2 * c.w + c.g;
-    const startX = Math.max(0, (pw - totalW) / 2);
-    const startY = Math.max(0, (ph - c.h) / 2);
-    manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
-    manualPos.back  = { x: Math.round((startX + c.w + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
-    $('#imode').value = 'manual';
+    if (c.n > 1) {
+      $('#imode').value = 'side';
+    } else {
+      const totalW = 2 * c.w + c.g;
+      const startX = Math.max(0, (pw - totalW) / 2);
+      const startY = Math.max(0, (ph - c.h) / 2);
+      manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+      manualPos.back  = { x: Math.round((startX + c.w + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
+      $('#imode').value = 'manual';
+    }
     if (!silent) toast('Layout: Front & Back side-by-side in center', 'ok', 1400);
   } else if (mode === 'stack') {
-    const totalH = 2 * c.h + c.g;
-    const startX = Math.max(0, (pw - c.w) / 2);
-    const startY = Math.max(0, (ph - totalH) / 2);
-    manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
-    manualPos.back  = { x: Math.round((startX + c.h + c.g) * 10) / 10, y: Math.round(startY * 10) / 10 };
-    $('#imode').value = 'manual';
+    if (c.n > 1) {
+      $('#imode').value = 'stack';
+    } else {
+      const totalH = 2 * c.h + c.g;
+      const startX = Math.max(0, (pw - c.w) / 2);
+      const startY = Math.max(0, (ph - totalH) / 2);
+      manualPos.front = { x: Math.round(startX * 10) / 10, y: Math.round(startY * 10) / 10 };
+      manualPos.back  = { x: Math.round(startX * 10) / 10, y: Math.round((startY + c.h + c.g) * 10) / 10 };
+      $('#imode').value = 'manual';
+    }
     if (!silent) toast('Layout: Front & Back stacked vertically in center', 'ok', 1400);
   } else if (mode === 'manual') {
     // Populate manualPos from current layout positions if available
@@ -3250,12 +3443,26 @@ $$('.sheet-zoom-btn').forEach(btn => {
   btn.onclick = () => {
     $$('.sheet-zoom-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    const svg = $('#a4-svg-sheet');
-    if (svg) {
+    $$('#pv svg').forEach(svg => {
       svg.classList.remove('sheet-sz-sm', 'sheet-sz-md', 'sheet-sz-lg');
       svg.classList.add('sheet-sz-' + btn.dataset.sz);
-    }
+    });
   };
+});
+
+// 4. Bind Clipboard Paste (Ctrl+V) for quick card ingestion
+document.addEventListener('paste', e => {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (!f) continue;
+      const targetSide = !S.front.src ? 'front' : (!S.back.src ? 'back' : 'front');
+      load(targetSide, f);
+      break;
+    }
+  }
 });
 
 // 4. Bind hidden select change fallback
@@ -3278,10 +3485,52 @@ function updateStepper() {
 }
 
 /* ═══════════════════════════════════════════════════════
+   DAILY PRINT COUNTER & CUSTOM FILENAME HELPERS
+═══════════════════════════════════════════════════════ */
+function getExportBase() {
+  const raw = ($('#icustname')?.value || '').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '-');
+  return raw || 'Tahasan-ID-A4-Print';
+}
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function renderPrintCounter() {
+  const el = $('#print-counter');
+  if (!el) return;
+  try {
+    const data = JSON.parse(localStorage.getItem('tahasan-print-stats') || '{}');
+    const count = data.date === getTodayKey() ? (data.count || 0) : 0;
+    el.textContent = `🖨️ Today: ${count}`;
+  } catch {
+    el.textContent = '🖨️ Today: 0';
+  }
+}
+
+function bumpPrintCount() {
+  try {
+    const today = getTodayKey();
+    const data = JSON.parse(localStorage.getItem('tahasan-print-stats') || '{}');
+    const count = (data.date === today ? (data.count || 0) : 0) + 1;
+    localStorage.setItem('tahasan-print-stats', JSON.stringify({ date: today, count }));
+    renderPrintCounter();
+  } catch {}
+}
+
+$('#print-counter').onclick = () => {
+  if (confirm("Reset today's print counter to 0?")) {
+    localStorage.setItem('tahasan-print-stats', JSON.stringify({ date: getTodayKey(), count: 0 }));
+    renderPrintCounter();
+    toast('Daily print counter reset', 'info', 1400);
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
    3. ONE-CLICK DIRECT STORE PRINT SYSTEM
 ═══════════════════════════════════════════════════════ */
 function directPrint() {
-  const unconfirmed = SIDES.filter(k => S[k].src && !S[k].ok);
+  const unconfirmed = activeSides(cfg()).filter(k => S[k].src && !S[k].ok);
   if (unconfirmed.length > 0) {
     if (!confirm(`Card boundaries for ${unconfirmed.join(' & ')} are not confirmed. Confirm and proceed to print now?`)) return;
     unconfirmed.forEach(k => { S[k].ok = true; $('#' + k + '-ok').checked = true; });
@@ -3302,11 +3551,19 @@ function directPrint() {
     styleEl.id = 'print-page-style';
     document.head.appendChild(styleEl);
   }
-  styleEl.textContent = `@page { size: A4 ${c.land ? 'landscape' : 'portrait'}; margin: 0; }`;
+  styleEl.textContent = `
+    @page { size: A4 ${c.land ? 'landscape' : 'portrait'}; margin: 0; }
+    @media print {
+      html, body, #print-mount {
+        width: ${pw}mm !important;
+        min-height: ${ph}mm !important;
+      }
+    }
+  `;
 
   const mount = $('#print-mount');
-  mount.innerHTML = L.pages.map(pg => `
-    <div class="print-page" style="position:relative; width:${pw}mm; height:${ph}mm; page-break-after:always; overflow:hidden; background:#fff;">
+  mount.innerHTML = L.pages.map((pg, pgIdx) => `
+    <div class="print-page" style="position:relative; width:${pw}mm; height:${ph}mm; page-break-after:${pgIdx < L.pages.length - 1 ? 'always' : 'auto'}; overflow:hidden; background:#fff;">
       ${pg.map(p => {
         const s = S[p.s];
         if (!s || !s.out) return '';
@@ -3316,18 +3573,21 @@ function directPrint() {
         if (c.cuts) {
           outHtml += `<svg style="position:absolute; left:0; top:0; width:${pw}mm; height:${ph}mm; pointer-events:none;">
             ${marks(p).map(l => `<line x1="${l[0]}mm" y1="${l[1]}mm" x2="${l[2]}mm" y2="${l[3]}mm" stroke="#000" stroke-width="0.2mm"/>`).join('')}
-            <!-- Page Center Margins in X-axis and Y-axis (Fold/Cut tick marks) -->
-            <line x1="${pw / 2}mm" y1="0mm" x2="${pw / 2}mm" y2="3.5mm" stroke="#000" stroke-width="0.2mm"/>
-            <line x1="${pw / 2}mm" y1="${ph - 3.5}mm" x2="${pw / 2}mm" y2="${ph}mm" stroke="#000" stroke-width="0.2mm"/>
-            <line x1="0mm" y1="${ph / 2}mm" x2="3.5mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
-            <line x1="${pw - 3.5}mm" y1="${ph / 2}mm" x2="${pw}mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
           </svg>`;
         }
         return outHtml;
       }).join('')}
+      ${c.cuts ? `<svg style="position:absolute; left:0; top:0; width:${pw}mm; height:${ph}mm; pointer-events:none;">
+        <!-- Page Center Margins in X-axis and Y-axis (Fold/Cut tick marks) -->
+        <line x1="${pw / 2}mm" y1="0mm" x2="${pw / 2}mm" y2="3.5mm" stroke="#000" stroke-width="0.2mm"/>
+        <line x1="${pw / 2}mm" y1="${ph - 3.5}mm" x2="${pw / 2}mm" y2="${ph}mm" stroke="#000" stroke-width="0.2mm"/>
+        <line x1="0mm" y1="${ph / 2}mm" x2="3.5mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
+        <line x1="${pw - 3.5}mm" y1="${ph / 2}mm" x2="${pw}mm" y2="${ph / 2}mm" stroke="#000" stroke-width="0.2mm"/>
+      </svg>` : ''}
     </div>
   `).join('');
 
+  bumpPrintCount();
   toast('Opening Print Dialog... Verify Scale is set to 100% / Actual Size', 'ok', 3500);
 
   setTimeout(() => {
@@ -3354,6 +3614,7 @@ function doPdf() {
     L.pages.forEach((pg, i) => {
       if (i) d.addPage('a4', c.land ? 'l' : 'p');
       pg.forEach(p => {
+        if (!im[p.s]) return;
         d.addImage(im[p.s], 'JPEG', p.x, p.y, p.w, p.h);
         if (c.cuts) {
           d.setLineWidth(0.1);
@@ -3361,8 +3622,10 @@ function doPdf() {
         }
       });
     });
-    d.save('Bangladesh-ID-A4-Print.pdf');
-    toast('A4 Print PDF Generated & Downloaded', 'ok');
+    const fname = getExportBase() + '.pdf';
+    d.save(fname);
+    bumpPrintCount();
+    toast(`Saved ${fname}`, 'ok');
   } catch (e) {
     $('#status').textContent = 'PDF export error: ' + e.message;
     toast('PDF generation error: ' + e.message, 'err');
@@ -3373,26 +3636,28 @@ $('#btn-pdf').onclick = doPdf;
 $('#btn-zip').onclick = async () => {
   if (!window.JSZip) { toast('JSZip not yet initialized', 'warn'); return; }
   try {
+    const c = cfg(), L = layout(c), d = mkPdf(c.land), im = {};
+    const base = getExportBase();
     const zip = new JSZip();
-    for (const k of SIDES) {
+    for (const k of activeSides(c)) {
       if (S[k].out && S[k].ok) {
         const b = await new Promise(r => S[k].out.toBlob(r, 'image/png'));
-        zip.file(`${k}-card-300dpi.png`, b);
+        zip.file(`${base}-${k}-${c.dpi}dpi.png`, b);
       }
     }
-    const c = cfg(), L = layout(c), d = mkPdf(c.land), im = {};
     SIDES.forEach(k => { if (S[k].out && S[k].ok) im[k] = S[k].out.toDataURL('image/jpeg', 0.96); });
     L.pages.forEach((pg, i) => {
       if (i) d.addPage('a4', c.land ? 'l' : 'p');
       pg.forEach(p => { if (im[p.s]) d.addImage(im[p.s], 'JPEG', p.x, p.y, p.w, p.h); });
     });
-    zip.file('A4-Print-Sheet.pdf', d.output('blob'));
+    zip.file(`${base}-A4.pdf`, d.output('blob'));
     const b = await zip.generateAsync({ type: 'blob' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(b);
-    a.download = 'ID-Card-Package.zip';
+    a.download = `${base}-Package.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    bumpPrintCount();
     toast('ZIP Package Download Complete', 'ok');
   } catch (e) {
     toast('ZIP packaging error: ' + e.message, 'err');
@@ -3579,7 +3844,7 @@ $('#preset').onchange = e => {
   });
 });
 
-['imode', 'iorient', 'imargin', 'igap', 'icopies', 'iguides', 'icuts', 'iw', 'ih'].forEach(id => {
+['imode', 'iorient', 'imargin', 'igap', 'icopies', 'iguides', 'icuts', 'isingle', 'iw', 'ih'].forEach(id => {
   $('#' + id).addEventListener('input', preview);
 });
 
@@ -3606,7 +3871,7 @@ $('#sides').innerHTML = SIDES.map(k => `
     <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden id="${k}-f">
     <div class="drop-icon-circle">📂</div>
     <div class="drop-title" data-i="drop">Choose or drop an image here</div>
-    <div class="drop-sub">JPG, PNG, WebP or AVIF (Up to 30 MB)</div>
+    <div class="drop-sub">JPG, PNG, WebP or AVIF · Up to 30 MB · <kbd style="padding:1px 5px; border:1px solid var(--border-strong); border-radius:4px; font-size:0.72rem; background:var(--surface);">Ctrl+V</kbd> to paste</div>
   </div>
 
   <div class="toolbar-group" style="justify-content:center;">
@@ -3667,6 +3932,7 @@ SIDES.forEach(setup);
 loadPrefs();
 applyLang(LANG);
 updateSliderBadges();
+renderPrintCounter();
 syncLayoutUI($('#imode')?.value || 'center');
 preview();
 updateStepper();
